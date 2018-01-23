@@ -11,4 +11,10 @@ Since TACO is a [Go](https://golang.org/) based project, utilizing [Docker](http
   * You will see several **GO** prefixed ENV variables
   * Copy the COPATH variable and export it: `export GOPATH="/Users/username/go"`
 
+## Download the TACO project
+```bash
+go get github.com/sul-dlss-labs/taco
+```
+Will download the TACO project source into `$GOPATH/src/github.com/sul-dlss-labs/taco`
 
+ 
