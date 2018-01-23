@@ -31,7 +31,7 @@ This outlines and presents the criteria and rational that was used by the TACO P
 * Handle large files
 * Easy to manage
 * Relationships between files?
-..* Prefer IDs in metadata
+  * Prefer IDs in metadata
 * Content Addressable?
 * Affordability / Cost
 
