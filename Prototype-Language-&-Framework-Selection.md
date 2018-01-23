@@ -10,9 +10,9 @@ The following is a list of desired abilities of the deployment strategy that wer
 
 * Polylingual
 * Serverless
-** Move away from individual machine/vm maintenance
-** Fallback: containers (i.e. docker) is also acceptable
-** Targeting AWS ECS (elastic container service)
+  * Move away from individual machine/vm maintenance  
+  * Fallback: containers (i.e. docker) is also acceptable
+  * Targeting AWS ECS (elastic container service)
 * Compiled language [particular emphasis on Go - to allow neutrality] that makes static linked binaries
 * To avoid java (performance issues, support, team currency, rapid delivery issues, testing on local machines)
 * Continuous Delivery (integration and deployment)
