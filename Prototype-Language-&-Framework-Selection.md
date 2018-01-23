@@ -55,6 +55,9 @@ Notably, this selection allows:
 * Built in test framework
 * Deployment via binaries
 
+
+## Framework
+Based on the selection of [Go](https://golang.org/) as the language for this project, we have selected the [Gin](https://github.com/gin-gonic/gin) framework to initial focus on. The lightweight nature and ease of adaptability, make this an attractive initial choice.
 ## TO DO / ACTION ITEMS
 The team will be establishing and documenting development and deployment practices (based on existing practices) within the selected framework.
 
