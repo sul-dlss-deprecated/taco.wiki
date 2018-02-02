@@ -12,6 +12,11 @@ And our initial, proposed high-level design, coming from the SDR3 Design Working
 
 You can see our current API specification documentation, dynamically created from `swagger.json` in our codebase, at this link: https://sul-dlss-labs.github.io/taco/.
 
+## Sequence Diagram of TACO API
+
+You can see our TACO API interactions in a sequence diagram here: 
+
+
 ## Current TACO + Processing System Design
 
 Our evolving system design, based on the above and implementation selections:
