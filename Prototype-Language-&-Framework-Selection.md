@@ -3,7 +3,7 @@
 This outlines and presents the criteria and rational that was used by the TACO Prototype development team for initial language and framework selection.
 
 ## Guiding principle
-We will be developing the prototype in the cloud with a specific focus on serverless deployment.
+We will be developing the prototype in the cloud with a specific focus on serverless deployment. However, we are committed to being "cloud first but cloud neutral" in our design, implementation selections, and work.
 
 ## Wants
 The following is a list of desired abilities of the deployment strategy that were used to inform language selection.
