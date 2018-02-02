@@ -1,8 +1,40 @@
 # TACO Prototype Processing Framework
 
-_Nota bene: The higher level expected processing that guides this analysis is that we are Object-focused (i.e. a client would provide low-level calls to TACO API via processing the Object first, then the File or Collection)._
+## TACO Processing Framework (based on steps below)
 
- 
+### Kinesis routers:
+* **object router kinesis app**
+   * retrieve record
+   * If Access = world, send message to **publish_public_xml** (send druid / internal ID)
+* **file router kinesis app**
+   * retrieve record
+   * build messages for topics based on metadata (_retrieve from Dynamo?_)
+   * If make_deriv = TRUE, send message to **jp2_create** (send uuid, s3_path)
+   * If generate_tech = TRUE, send message to **generate_tech_md**
+
+### Kinesis Processing Apps / Nodes:
+* **publish_public_xml kinesis app**
+   * receive message
+   * look up dynamo record on druid
+   * transform json to XML for subset of fields
+   * publish XML to S3
+* **jp2_create kinesis app**
+   * retrieve record
+   * go get file
+   * create jp2
+   * upload to S3
+   * create record in dynamodb for derivative with relation to original
+   * update record in dynamodb for original with relation to derivative
+* **tech_md kinesis app**
+   * retrieve record
+   * go get file
+   * generate technical metadata
+   * update record in dynamodb
+* **update_md kinesis app**
+   * retrieve record
+   * update record in dynamodb
+
+_Nota bene: The higher level expected processing that guides this analysis is that we are Object-focused (i.e. a client would provide low-level calls to TACO API via processing the Object first, then the File or Collection)._
 
 ## TACO Processing Steps (to become Directed-Acyclic Graphs)
 
