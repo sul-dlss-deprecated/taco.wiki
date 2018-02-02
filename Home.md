@@ -21,13 +21,14 @@ Perform skeletal resource processing for repository needs (i.e. workflows). | Te
 
 ### TACO Prototype Technology Evaluation & Selection
 
-_See our detailed information document on prototype technology evaluation & selection here ; and the derived slidedeck on our prototype technology evaluation & selections._
+_See detailed information on prototype technology evaluation & selection here; and the derived slidedeck on our prototype technology evaluation & selections here._
 
 We are documenting where we've started evaluation of both the TACO Design (coming from SDR3 Design Group) and feasibility of new technologies for the requirements outlined in this prototype:
 
 - [Language and Framework for TACO Prototype Only](/sul-dlss-labs/taco/wiki/Prototype-Language-&-Framework-Selection)
 - [Persistence Layer](/sul-dlss-labs/taco/wiki/Prototype-Persistence-Layer-Selection)
 - [Processing Framework](/sul-dlss-labs/taco/wiki/Prototype-Processing-Framework)
+- [Cloud-first but Cloud-neutral Work](/sul-dlss-labs/taco/wiki/Prototype-Cloud-Work)
 - [API, System, & Codebase Designs](/sul-dlss-labs/taco/wiki/Prototype-API-Design)
 
 ## Other Workcycle Documentation
