@@ -6,27 +6,27 @@
 1. Well formed JSON? (syntactic only)
 2. Permissions check? (call to Permissions service, to be stubbed out)
 3. Check ("validate") that required fields for processing present:
-  a. label
-  b. access
-  c. discovery
-  d. preserve
-  e. ... to be further defined in our Collections MAP
+   1. label
+   1. access
+   1. discovery
+   1. preserve
+   1. ... to be further defined in our Collections MAP
 4. Give the Collection resource a DRUID (call out to Identifier service).
 5. Persist the provided collection metadata with that DRUID.
 6. Return the DRUID to the Client / User who made the request.
 7. Message to TACO Processing for asynchronous resource processing:
-  a. Check structural metadata (can only contain Objects, if children provided).
-  b. Add any auto-generated descriptive metadata.
-    i. Mapping from Symphony or ArchivesSpace to Collections descriptive metadata.
-  c. Add any auto-generated rights metadata.
-  d. Add any other generated metadata
-  e. Version (apply version 1 as this is a new Collection create request).
-  f. Generate provenance (call to Provenance service)
-  g. Publish the resource if access permits.
-    i. Release the collection’s metadata to PURL
-    ii. Transform metadata to Public XML (do above)?
-  h. Preserve the resource.
-  i. Persist the update Collection metadata with that DRUID.
+   1. Check structural metadata (can only contain Objects, if children provided).
+   1. Add any auto-generated descriptive metadata.
+      1. Mapping from Symphony or ArchivesSpace to Collections descriptive metadata.
+   1. Add any auto-generated rights metadata.
+   1. Add any other generated metadata
+   1. Version (apply version 1 as this is a new Collection create request).
+   1. Generate provenance (call to Provenance service)
+   1. Publish the resource if access permits.
+      1. Release the collection’s metadata to PURL
+      1. Transform metadata to Public XML (do above)?
+   1. Preserve the resource.
+   1. Persist the update Collection metadata with that DRUID.
 
 
 ### PATCH /resource with payload = JSON-LD representation of a Collection (@type=URI/Collection):
@@ -44,30 +44,32 @@
 5. Persist the provided object metadata with that DRUID.
 6. Return the DRUID to the Client / User who made the request.
 7. Message to TACO Processing for asynchronous resource processing:
-  a. Check structural metadata (can only contain other Objects or Files, if children provided).
-  b. Add any auto-generated descriptive metadata.
-    i. Mapping from Symphony or ArchivesSpace to Collections descriptive metadata.
-  c. Add any auto-generated rights metadata.
-  d. Add any other generated metadata
-  e. Version (apply version 1 as this is a new Object create request).
-  f. Generate provenance (call to Provenance service)
-  g. Publish the resource if access permits.
-    i. Release the Object's metadata to PURL
-    ii. Transform metadata to Public XML (do above)?
-  h. Preserve the resource.
-  i. Persist the updated Object metadata with that DRUID.
+   1. Check structural metadata (can only contain other Objects or Files, if children provided).
+   1. Add any auto-generated descriptive metadata.
+      1. Mapping from Symphony or ArchivesSpace to Collections descriptive metadata.
+   1. Add any auto-generated rights metadata.
+   1. Add any other generated metadata
+   1. Version (apply version 1 as this is a new Object create request).
+   1. Generate provenance (call to Provenance service)
+   1. Publish the resource if access permits.
+      1. Release the Object's metadata to PURL
+      2. Transform metadata to Public XML (do above)?
+   1. Preserve the resource.
+   1. Persist the updated Object metadata with that DRUID.
 
 
 ### PATCH /resource with payload = JSON-LD representation of a Digital Repository Object (@type=URI/Object):
+Being written up.
+
 
 ### POST /resource with payload = JSON-LD representation of a File (@type=URI/File):
-
+Being written up.
 
 ### PATCH /resource with payload = JSON-LD representation of a File (@type=URI/File):
-
+Being written up.
 
 ### POST /file with payload = file binary:
-
+Being written up.
 
 ## Current Robots + Workflows Steps
 
@@ -78,7 +80,7 @@ Reviewed for first pass of mapping required processing steps to our TACO Process
 **Assembly (Items Only): assemblyWF ([robot suite](https://github.com/sul-dlss/assembly) | [workflow definition](https://sul-dor-prod.stanford.edu/fedora/objects/druid:rs056hz6024/datastreams/workflowDefinition/content) | [config.yaml](https://github.com/sul-dlss/assembly/blob/master/config/workflows/assemblyWF/process-config.yaml))**
 
 1. Start-assembly (Initiate assembly of the object)
-  a. Just starts assembly workflow
+   1. Just starts assembly workflow
 1. Content-metadata-create (method) (Create content-metadata from stub content metadata if it exists)
 1. Checks resource is an Item (Object)
 1. Raise an issue if both stub content metadata + full content metadata exists
