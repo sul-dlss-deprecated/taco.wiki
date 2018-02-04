@@ -1,7 +1,9 @@
 A single place for information shared on the TACO Technology Selection Review Committee. This is taken from the existing work in this wiki as well as in our working Google Drive documents, available at https://bit.yl/TACOgdrive.
 
 ## Info about the project & prototype
-Link to the 2 pager? Emphasize PROTOTYPE and the SDR3 Design Process - which has feedback sessions, larger group review, + transparency built in.
+Look at our [2 pager](https://docs.google.com/document/d/1e5lC714jDUCWnYdJgz7f-ie5qTa5CtfpCkeIhbHaZsw/edit) or our [TACO Prototype Info Doc (written by the SDR3 Design Working Group in Phase 1)](https://docs.google.com/document/d/1FHbdXJM_2PWPTg6r2e3dKVoOPQNn6LuGFADKa-i40Ew/edit?usp=drive_web&ouid=116850542649385058372). 
+
+Note that this is a PROTOTYPE within the SDR3 Design Process, a process that already has feedback sessions, larger group review, + transparency built in. This prototype work cycle is part of the [SDR3 Roadmap](https://drive.google.com/open?id=1Cck8M9GGVHJ-F7_5X3O-k0U3WH6LMN-ZQg41hBmblYs) and is well cushioned to avoid DLSS Direct's tendency for past projects to push prototype work directly into production.
 
 ## What criteria did we use
 * Goals
