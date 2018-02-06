@@ -1,0 +1,6 @@
+# Identifier Schema
+
+1. Collection: => own DRUID across all versions (i.e. DRUID from version 1)
+2. Object: => own DRUID across all versions (i.e. DRUID from version 1)
+3. Fileset: => Object DRUID-derived identifier for all versions, i.e., DRUID_fs##
+4. File: => Fileset-derived identifier for all versions, i.e., DRUID_fs##_filename
