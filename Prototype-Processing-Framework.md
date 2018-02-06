@@ -48,11 +48,11 @@ _Nota bene: The higher level expected processing that guides this analysis is th
    1. access (string): [‘world’, ‘stanford’, ‘location-based’, ‘citation-only’, ‘dark’]
    1. preserve (boolean)
    1. Deduplication of resources: Validate sourceid is unique within TACO if provided
+   1. Check structural metadata (can only contain Objects, if children provided & we decide to point in that direction).
 4. Give the Collection resource a DRUID (call out to Identifier service).
 5. Persist the provided collection metadata with that DRUID.
 6. Return the DRUID to the Client / User who made the request.
 7. Message to TACO Processing for asynchronous resource processing:
-   1. Check structural metadata (can only contain Objects, if children provided).
    1. Add any auto-generated descriptive metadata.
       1. Mapping from Symphony or ArchivesSpace to Collections descriptive metadata.
    1. Add any auto-generated rights metadata.
