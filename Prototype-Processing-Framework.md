@@ -72,21 +72,23 @@ _Nota bene: The higher level expected processing that guides this analysis is th
 3. Check ("validate") that required fields for processing present:
    1. validate  @context
    1. validate @type=collection URI
+   1. @id
    1. label (string)
    1. access (string): [‘world’, ‘stanford’, ‘location-based’, ‘citation-only’, ‘dark’]
    1. preserve (boolean)
+   1. Check structural metadata (can only contain Objects, if children provided).
    1. Deduplication of resources: Validate sourceid is unique within TACO if provided
-4. Give the Collection resource a DRUID (call out to Identifier service).
 4. Retrieve the existing Collection metadata from DynamoDB.
 5. Merge that existing metadata with provided new metadata from DynamoDB.
 5. Persist the updated collection metadata with that DRUID.
 6. Return the DRUID to the Client / User who made the request.
 7. Message to TACO Processing for asynchronous resource processing:
-   1. Check structural metadata (can only contain Objects, if children provided).
    1. Add any auto-generated descriptive metadata.
       1. Mapping from Symphony or ArchivesSpace to Collections descriptive metadata.
+      1. Flag for do no re-generate?
    1. Add any auto-generated rights metadata.
    1. Add any other generated metadata
+      1. updated PURL/XML
    1. Version
       1. Add version metadata (if indicated it is a new, user-defined version).
       1. If new version, kick off removal of previous version from TACO only except for “stub management” object of previous version.
