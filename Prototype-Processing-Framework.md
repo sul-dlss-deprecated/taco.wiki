@@ -38,51 +38,94 @@ _Nota bene: The higher level expected processing that guides this analysis is th
 
 ## TACO Processing Steps (to become Directed-Acyclic Graphs)
 
-### POST /resource with payload = JSON-LD representation of a Collection (@type=URI/Collection):
+### POST /resource with payload = JSON-LD adherent to MAP except for `id` field
+
 1. Well formed JSON? (syntactic only)
 2. Permissions check? (call to Permissions service, to be stubbed out)
 3. Check ("validate") that required fields for processing present:
    1. validate  @context
-   1. validate @type=collection URI
+   1. validate @type is one of known type URIs
    1. label (string)
    1. access (string): [‘world’, ‘stanford’, ‘location-based’, ‘citation-only’, ‘dark’]
+   1. publish (boolean)
    1. preserve (boolean)
-   1. Deduplication of resources: Validate sourceid is unique within TACO if provided
-   1. Check structural metadata (can only contain Objects, if children provided & we decide to point in that direction).
-4. Give the Collection resource a DRUID (call out to Identifier service).
+   1. deduplication of resources: validate sourceid is unique within TACO if provided
+   1. type-specific: 
+      1. file, filename, filepath, download, shelve, parent Object
+      1. check structural metadata dependent on type.
+4. If a Collection or Object: give the resource a DRUID (call out to Identifier service).
+5. If a File: give the resource a UUID or give the resource an Object-derived DRUID-based identifier
 5. Persist the provided collection metadata with that DRUID.
-6. Return the DRUID to the Client / User who made the request.
+6. Return the DRUID or identifier to the Client / User who made the request.
 7. Message to TACO Processing for asynchronous resource processing:
-   1. Add any auto-generated descriptive metadata.
-      1. Mapping from Symphony or ArchivesSpace to Collections descriptive metadata.
-   1. Add any auto-generated rights metadata.
-   1. Add any other generated metadata
-   1. Version (apply version 1 as this is a new Collection create request).
-   1. Generate provenance (call to Provenance service)
-   1. Publish the resource if access permits.
-      1. Release the collection’s metadata to PURL
-      1. Transform metadata to Public XML (do above)?
-   1. Preserve the resource.
-   1. Persist the update Collection metadata with that DRUID.
 
+### Processing Layer Steps for a POST Collection (@type=URI/Collection):
 
-### PATCH /resource with payload = JSON-LD representation of a Collection (@type=URI/Collection):
+1. Add any auto-generated descriptive metadata.
+   1. Mapping from Symphony or ArchivesSpace to Collections descriptive metadata.
+1. Add any auto-generated rights metadata.
+1. Add any other generated metadata
+   1. Transform metadata to Public XML.
+1. Version (apply version 1 as this is a new Collection create request).
+1. Generate provenance (call to Provenance service)
+1. Publish the resource if access permits.
+   1. Release the collection’s metadata to PURL
+1. Preserve the resource.
+1. Persist the update Collection metadata with that DRUID.
+
+### Processing Layer Steps for a POST Digital Repository Object (@type=URI/Object):
+
+1. Add any auto-generated descriptive metadata.
+   1. Mapping from Symphony or ArchivesSpace to Collections descriptive metadata.
+1. Add any auto-generated rights metadata.
+1. Add any other generated metadata
+   1. Transform metadata to Public XML
+1. Version (apply version 1 as this is a new Object create request).
+1. Generate provenance (call to Provenance service)
+1. Publish the resource if access permits.
+   1. Release the Object's Public XML representation to PURL
+1. Preserve the resource.
+1. Persist the updated Object metadata with that DRUID.
+
+### Processing Layer Steps for a POST File (@type=URI/File):
+
+1. Add any auto-generated technical metadata.
+   1. JHove Technical Metadata Generation
+   1. Exif generation of technical metadata
+   1. Assert provided technical metadata.
+1. File-type specific binary processing and advanced validation.
+1. Add any auto-generated rights metadata.
+1. Add any other generated metadata
+   1. Version (apply version 1).
+   1. Provenance.
+   1. If publish permits, update parent object's metadata with File information & re-release that to PURL.
+1. Publish the resource if access permits.
+   1. If access permits, shelve the resource / release the object’s file to Stacks.
+1. Preserve the File (within object context?).
+1. Persist the updated File resource with that DRUID.
+
+### PATCH /resource/{id} with payload = JSON-LD adherent to MAP
+
 1. Well formed JSON? (syntactic only)
 2. Permissions check? (call to Permissions service, to be stubbed out)
 3. Check ("validate") that required fields for processing present:
    1. validate  @context
-   1. validate @type=collection URI
+   1. validate @type is URI for type we can handle
    1. @id
    1. label (string)
    1. access (string): [‘world’, ‘stanford’, ‘location-based’, ‘citation-only’, ‘dark’]
    1. preserve (boolean)
+   1. publish (boolean)
    1. Check structural metadata (can only contain Objects, if children provided).
    1. Deduplication of resources: Validate sourceid is unique within TACO if provided
-4. Retrieve the existing Collection metadata from DynamoDB.
-5. Merge that existing metadata with provided new metadata from DynamoDB.
-5. Persist the updated collection metadata with that DRUID.
+4. Retrieve the existing resource metadata from DynamoDB.
+5. Merge that existing metadata with provided new metadata from DynamoDB (including overwrites).
+5. Persist the updated resource metadata with that DRUID.
 6. Return the DRUID to the Client / User who made the request.
 7. Message to TACO Processing for asynchronous resource processing:
+
+### Processing Layer Steps for a PATCH Collection (@type=URI/Collection):
+
    1. Add any auto-generated descriptive metadata.
       1. Mapping from Symphony or ArchivesSpace to Collections descriptive metadata.
       1. Flag for do no re-generate?
@@ -99,51 +142,8 @@ _Nota bene: The higher level expected processing that guides this analysis is th
    1. Preserve the resource.
    1. Persist the update Collection metadata with that DRUID.
 
-### POST /resource with payload = JSON-LD representation of a Digital Repository Object (@type=URI/Object):
-1. Well formed JSON? (syntactic only)
-2. Permissions check? (call to Permissions service, to be stubbed out)
-3. Check ("validate") that required fields for processing present:
-   1. validate  @context
-   1. validate @type=object URI
-   1. label (string)
-   1. access (string): [‘world’, ‘stanford’, ‘location-based’, ‘citation-only’, ‘dark’]
-   1. publish (boolean)
-   1. preserve (boolean)
-   1. Deduplication of resources: Validate sourceid is unique within TACO if provided
-4. Give the Object resource a DRUID (call out to Identifier service).
-5. Persist the provided object metadata with that DRUID.
-6. Return the DRUID to the Client / User who made the request.
-7. Message to TACO Processing for asynchronous resource processing:
-   1. Check structural metadata (can only contain other Objects or Files, if children provided).
-   1. Add any auto-generated descriptive metadata.
-      1. Mapping from Symphony or ArchivesSpace to Collections descriptive metadata.
-   1. Add any auto-generated rights metadata.
-   1. Add any other generated metadata
-   1. Version (apply version 1 as this is a new Object create request).
-   1. Generate provenance (call to Provenance service)
-   1. Publish the resource if access permits.
-      1. Release the Object's metadata to PURL
-      2. Transform metadata to Public XML (do above)?
-   1. Preserve the resource.
-   1. Persist the updated Object metadata with that DRUID.
+### Processing Layer Steps for a PATCH Digital Repository Object (@type=URI/Object):
 
-
-### PATCH /resource with payload = JSON-LD representation of a Digital Repository Object (@type=URI/Object):
-1. Well formed JSON?
-1. Permissions check?
-1. Required fields for processing present?
-   1. validate  @context
-   1. validate @type=object URI
-   1. label (string)
-   1. access (string): [‘world’, ‘stanford’, ‘location-based’, ‘citation-only’, ‘dark’]
-   1. publish (boolean)
-   1. preserve (boolean)
-   1. Deduplication of resources: Validate sourceid is unique within TACO if provided
-1. Query dynamo for old object
-1. Merge old with new (including overwrites)
-1. Persist the merged object metadata as a new Dynamo resource
-1. Provide info back to User
-1. Send message to Processing: 
    1. Check structural metadata (can only contain Objects or Files, if children provided).
    1. Add any auto-generated descriptive metadata.
       1. Mapping from Symphony or ArchivesSpace to Collections descriptive metadata.
@@ -160,45 +160,7 @@ _Nota bene: The higher level expected processing that guides this analysis is th
    1. Preserve the updated resource.
    1. Persist the updated object with that DRUID.
 
-### POST /resource with payload = JSON-LD representation of a File (@type=URI/File):
-1. Well formed JSON?
-1. Permissions check?
-1. Required fields for processing present?
-   1. validate  @context
-   1. validate @type=File URI
-   1. label (string)
-   1. filename (string)
-   1. filepath (string)
-   1. access (string): [‘world’, ‘stanford’, ‘location-based’, ‘citation-only’, ‘dark’]
-   1. download (boolean)
-   1. publish (boolean)
-   1. shelve (boolean)
-   1. preserve (boolean)
-   1. Deduplication of resources: Validate sourceid is unique within TACO if provided
-1. Generate & assign UUID
-1. Generate an identifier based off Object DRUID & filename
-1. Persist the provided File resource with that DRUID.
-1. Provide info back to User
-1. Send message to Processing: 
-   1. Check structural metadata (can not contained anything, points to a binary).
-   1. Add any auto-generated technical metadata.
-      1. JHove Technical Metadata Generation
-      1. Exif generation of technical metadata
-      1. Assert provided technical metadata.
-   1. File-type specific binary processing and advanced validation.
-   1. Add any auto-generated rights metadata.
-   1. Add any other generated metadata
-      1. Version (apply version 1).
-      1. Provenance
-   1. Publish the resource if access permits.
-      1. Release the object’s metadata to PURL
-      1. Transform metadata to Public XML (do above)?
-      1. Shelve the resource if access permits.
-      1. Release the object’s file to Stacks
-   1. Preserve the File (within object context?).
-   1. Persist the updated File resource with that DRUID.
-
-### PATCH /resource with payload = JSON-LD representation of a File (@type=URI/File):
+### Processing Layer Steps for a PATCH File (@type=URI/File):
 Being written up.
 
 ### POST /file with payload = file binary:
