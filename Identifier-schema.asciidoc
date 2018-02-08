@@ -1,14 +1,13 @@
 DRUIDs are reserved for objects and this is important for their relationship to discovery, access, and PURLs.
 
-Files are not named by DRUID. Original filenames must be preserved for users.
+Files are not named by DRUID. Original filenames must be preserved for users. Internally, files can be identified differently for purposes of management.
 
 # SDR3 Identifier Schema
 
-1. Admin Policy Object: => own DRUID across all versions (i.e. DRUID from version 1)
-2. Collection (includes all aggregations, such as admin sets): => own DRUID across all versions (i.e. DRUID from version 1)
-3. Object: => own DRUID across all versions (i.e. DRUID from version 1)
-4. Fileset: => own completely opaque identifier (checksum-derived or UUID) or same prefixed by Object DRUID-prefixed for human comprehension
-5. File: => own completely opaque identifier (checksum-derived or UUID) or same prefixed by Object DRUID-prefixed for human comprehension
+1. Collection (includes all aggregations, such as admin sets): => own DRUID across all versions (i.e. DRUID from version 1)
+2. Object: => own DRUID across all versions (i.e. DRUID from version 1)
+3. Fileset: => own completely opaque identifier (checksum-derived or UUID) or same prefixed by Object DRUID-prefixed for human comprehension
+4. File: => own completely opaque identifier (checksum-derived or UUID) or same prefixed by Object DRUID-prefixed for human comprehension
 
 # TACO Internal Identifier Schema
 
