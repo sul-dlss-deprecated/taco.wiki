@@ -11,5 +11,5 @@ As such, files and filesets are not identified by DRUID. While original filename
 
 # TACO Internal Identifier Schema
 
-
+What is the distinction? Do we need a layer of abstraction now, given changes to SDR3 identifier schema above?
 
