@@ -1,10 +1,27 @@
-Generated from the Design work done by the Phase 1 Team here: https://docs.google.com/document/d/1er1VfoDT2opdfk3CU0NnJdi87lXzqM-qkKwYYH8QPJE/edit#heading=h.2rdnfcyw58k4
+Generated from the [design work done by the Phase 1 Team](https://docs.google.com/document/d/1er1VfoDT2opdfk3CU0NnJdi87lXzqM-qkKwYYH8QPJE/edit#heading=h.2rdnfcyw58k4).
 
 # SDR3 Data Model Overview
 
 ![SDR3 Data Model Diagram](https://docs.google.com/drawings/d/e/2PACX-1vRMIMJZZYT0U_ntGms36kA020v7r5H3bGfMUUbQY24H7k3jkFOLzi1QnJAmCKiO97b67jN40hubD7CI/pub?w=1440&h=1080)
 
 # SDR3 Metadata Application Profiles
+
+### Expectation key
+
+Code | Description
+---- | -----------
+M    | Mandatory
+M+   | Mandatory if applicable
+R    | Recommended
+R+   | Recommended if applicable
+
+### Source key
+
+Code | Description
+---- | -----------
+U    | User supplied only
+U+   | User supplied if provided, System derived otherwise
+S    | System derived only
 
 Broken out according to resource type (Collection, Object, Fileset, File).
 
@@ -40,25 +57,6 @@ Broken out according to resource type (Collection, Object, Fileset, File).
 
 *Profile*:
 
-### Expectation key
-
-Code | Description
----- | -----------
-M    | Mandatory
-M+   | Mandatory if applicable
-R    | Recommended
-R+   | Recommended if applicable
-
-### Source key
-
-Code | Description
----- | -----------
-U    | User supplied only
-U+   | User supplied if provided, System derived otherwise
-S    | System derived only
-
-See the JSONschema specified MAP here:
-
-TBD: RDF specified MAP for `@context` node.
-
-See our [DRO MAP CSV](https://docs.google.com/spreadsheets/d/1Y8QBMxCnE92JRKTVvbeNy8PHVFJygqgDQpkVvzP6AhA/edit#gid=0)
+- See the JSONschema specified MAP here.
+- TBD: RDF specified MAP for `@context` node.
+- See our [DRO MAP CSV](https://docs.google.com/spreadsheets/d/1Y8QBMxCnE92JRKTVvbeNy8PHVFJygqgDQpkVvzP6AhA/edit#gid=0)
