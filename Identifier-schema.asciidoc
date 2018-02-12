@@ -1,6 +1,6 @@
 DRUIDs are reserved for objects and this is important for their relationship to discovery, access, and PURLs.
 
-As such, files and filesets are not identified by DRUID. While original filenames must be preserved for users, internally files can be named or identified differently for purposes of management.
+As such, files and filesets are not identified by DRUID. While original filenames must be preserved for users (thus are a required field in the File resource MAP), internally (to TACO), files can be named or identified differently for purposes of management.
 
 # SDR3 Identifier Schema
 
@@ -11,5 +11,10 @@ As such, files and filesets are not identified by DRUID. While original filename
 
 # TACO Internal Identifier Schema
 
-What is the distinction? Do we need a layer of abstraction now, given changes to SDR3 identifier schema above?
+*Proposed, not approved yet by Prototype Tech Team.*
+
+1. Collection (includes all aggregations, such as admin sets): => DRUID_v###
+2. Object: => DRUID_v###
+3. Fileset: => UUID
+4. File: => UUID
 
