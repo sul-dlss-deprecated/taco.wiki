@@ -61,11 +61,4 @@ See the JSONschema specified MAP here:
 
 TBD: RDF specified MAP for `@context` node.
 
-Field | Expectation | Cardinality | Source | Value Type | Definition | Notes
------ | ----------- | ----------- | ------ | ---------- | ---------- | -----
-*contains* | M+ | 0...n | U | File Grouping | Groupings of files that are the digital representation of the DRO | n/a
-has member | M+ | 0...n | U | DRO | Component or “children” digital repository objects that are a part or portion of this “parent” or aggregate DRO. | n/a
-order(s) of members | M+ | 0...n | U+ | ??? | A provided sequence or ordering of members of the DRO, including some metadata about the sequence (i.e. order label, order type, if order is primary, etc.) | Mandatory if applicable for display purposes at the very least. Need to indicate primary ordering if multiple sequences exist.
-is member of | R+ | 0...n | U | DRO or DRC (Collection) | “Parent” or aggregate DRO or the Digital Repository Collection that this DRO belongs to. | n/a
-content type (@type) | R | 1...n | U | DRO Subclass | The content type of the DRO. Selected from an established set of values. | Guides further MAP specifications and expectations.
-is representation of | M+ | 0...n | U+ | External Object (via identifier) | A source resource or object (perhaps but not necessarily analog or physical) that the DRO is a digital representation of. | Also known as source. Used previously for deduping, need to revisit that requirement for auto-generated source IDs.
+See our [DRO MAP CSV](https://docs.google.com/spreadsheets/d/1Y8QBMxCnE92JRKTVvbeNy8PHVFJygqgDQpkVvzP6AhA/edit#gid=0)
