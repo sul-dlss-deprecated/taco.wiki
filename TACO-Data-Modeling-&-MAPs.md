@@ -56,7 +56,31 @@ Broken out according to resource type (Collection, Object, Fileset, File).
 - Web archive seed
 
 *Profile*:
+- See the JSONschema specified MAP here.
+- TBD: RDF specified MAP for `@context` node.
+- See our [DRO MAP CSV](https://docs.google.com/spreadsheets/d/1Y8QBMxCnE92JRKTVvbeNy8PHVFJygqgDQpkVvzP6AhA/edit#gid=0)
 
+## Digital Resource Collection (DRC, aka Collection)
+
+*Definition:*  A group of Digital Repository Objects that indicate some type of conceptual grouping within the domain that is worth reusing across the system. Maps to PCDM:Collection. More information on SDR3 Digital Repository Collections.
+
+*Structural Expectations*:
+- Can have zero or more member DRO(s) or DRC(s).
+- Can not contain File(s).
+
+*Scope of the abstraction for an DRC within our domain:*
+- Can be Ordered or Non-Ordered 
+- Allows Multiple Membership (i.e. a Digital Repository Object can belong to multiple collections).
+- Can be Discoverable, based on type and access metadata.
+- Can be Preservable, based on type and access metadata.
+
+*Collection Subclasses / Content Types*:
+- Curated collections
+- User Collection
+- Exhibit
+- Series
+
+*Profile*:
 - See the JSONschema specified MAP here.
 - TBD: RDF specified MAP for `@context` node.
 - See our [DRO MAP CSV](https://docs.google.com/spreadsheets/d/1Y8QBMxCnE92JRKTVvbeNy8PHVFJygqgDQpkVvzP6AhA/edit#gid=0)
