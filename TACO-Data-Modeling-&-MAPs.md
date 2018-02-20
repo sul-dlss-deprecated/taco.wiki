@@ -1,10 +1,21 @@
 Generated from the [design work done by the Phase 1 Team](https://docs.google.com/document/d/1er1VfoDT2opdfk3CU0NnJdi87lXzqM-qkKwYYH8QPJE/edit#heading=h.2rdnfcyw58k4).
 
+Table of Contents
+* SDR3 Data Model Overview
+* SDR3 Metadata Application Profiles (MAPs)
+  * [MAP Keys](#map-keys)
+  * [Digital Repository Object (DRO)](#digital-repository-object-dros-aka-object)
+  * [Digital Repository Collection (DRC)](#digital-repository-collection-drcs-aka-collection)
+  * [File Grouping / Fileset](#file-grouping-fileset)
+  * [File](#file)
+
 # SDR3 Data Model Overview
 
 ![SDR3 Data Model Diagram](https://docs.google.com/drawings/d/e/2PACX-1vRMIMJZZYT0U_ntGms36kA020v7r5H3bGfMUUbQY24H7k3jkFOLzi1QnJAmCKiO97b67jN40hubD7CI/pub?w=1440&h=1080)
 
 # SDR3 Metadata Application Profiles
+
+## MAP Keys
 
 ### Expectation key
 
