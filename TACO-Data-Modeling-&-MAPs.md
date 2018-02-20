@@ -5,7 +5,7 @@ Table of Contents
 * SDR3 Metadata Application Profiles (MAPs)
   * [MAP Keys](#map-keys)
   * [Digital Repository Object (DRO)](#digital-repository-object-dros-aka-object)
-  * [Digital Repository Collection (DRC)](#digital-repository-collection-drcs-aka-collection)
+  * [Digital Repository Collection (DRC)](#digital-repository-collection-drc-aka-collection)
   * [File Grouping / Fileset](#file-grouping-fileset)
   * [File](#file)
 
@@ -139,7 +139,7 @@ Broken out according to resource type (Collection, Object, Fileset, File).
 - Delineates a unit of what our domain versions.
 
 *File Content Types*:
-- n/a (See https://github.com/duraspace/pcdm/blob/master/pcdm-ext/file-format-types.rdf)
+- TBD (See https://github.com/duraspace/pcdm/blob/master/pcdm-ext/file-format-types.rdf)
 
 *Profile*:
 - See the JSONschema specified MAP here.
