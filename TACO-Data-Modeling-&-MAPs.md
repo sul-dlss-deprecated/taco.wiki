@@ -87,3 +87,19 @@ Broken out according to resource type (Collection, Object, Fileset, File).
 - See the JSONschema specified MAP here.
 - TBD: RDF specified MAP for `@context` node.
 - See our [DRO MAP CSV](https://docs.google.com/spreadsheets/d/1Y8QBMxCnE92JRKTVvbeNy8PHVFJygqgDQpkVvzP6AhA/edit#gid=0)
+
+## File Grouping (Filesets)
+ *Definition:* Relevant groupings of Files. Maps to HydraWorks:Fileset.
+
+*Structural Expectations*:
+- Can only contain File(s). Must have at least one File (do not create a File Grouping without a file).
+- All Files must be contained by a File Grouping.
+- Members cannot be ordered.
+- Does not allow Multiple Membership (i.e. it belongs to one DRO).
+
+*Scope of the abstraction for an DRC within our domain:*
+- Delineates a grouping of Files that are from the same processing & represent the same DRO.
+
+*File Grouping Subclasses / Content Types*:
+- n/a (TBD)
+
