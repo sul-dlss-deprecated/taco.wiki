@@ -89,11 +89,12 @@ Broken out according to resource type (Collection, Object, Fileset, File).
 - See our [DRO MAP CSV](https://docs.google.com/spreadsheets/d/1Y8QBMxCnE92JRKTVvbeNy8PHVFJygqgDQpkVvzP6AhA/edit#gid=0)
 
 ## File Grouping (Fileset)
- *Definition:* Relevant groupings of Files. Maps to HydraWorks:Fileset.
+*Definition:* Relevant groupings of Files. Maps to HydraWorks:Fileset.
 
 *Structural Expectations*:
 - Can only contain File(s). Must have at least one File (do not create a File Grouping without a file).
 - All Files must be contained by a File Grouping.
+- All File Groupings must be contained by a DRO (they cannot exist alone).
 - Members cannot be ordered.
 - Does not allow Multiple Membership (i.e. it belongs to one DRO).
 
@@ -107,3 +108,29 @@ Broken out according to resource type (Collection, Object, Fileset, File).
 - See the JSONschema specified MAP here.
 - TBD: RDF specified MAP for `@context` node.
 - See our [File Grouping MAP CSV](https://docs.google.com/spreadsheets/d/1Y8QBMxCnE92JRKTVvbeNy8PHVFJygqgDQpkVvzP6AhA/edit#gid=542063156)
+
+## File
+*Definition:* Binaries that are the basis of what our domain manages. Binaries here do not include metadata files generated for the domain's own management purposes. Maps to PCDM:File.
+
+*Structural Expectations*:
+- Files cannot contain anything.
+- All Files must be contained by a File Grouping, which in turn must be contained by a DRO.
+- Files cannot be ordered.
+
+*Scope of the abstraction for an DRC within our domain:*
+- File metadata resource within TACO delineates describing 1 & only 1 binary within TACO.
+- TACO is binary & asset type neutral;
+- Stores or points to fuller technical metadata having been generated;
+- Delineates a unit of downloading; 
+- Can be “deliverable”, but not required;
+- Delineates a unit of ownership; 
+- Delineates a unit of preservation;
+- Delineates a unit of what our domain versions.
+
+*File Content Types*:
+- n/a (See https://github.com/duraspace/pcdm/blob/master/pcdm-ext/file-format-types.rdf)
+
+*Profile*:
+- See the JSONschema specified MAP here.
+- TBD: RDF specified MAP for `@context` node.
+- See our [File Grouping MAP CSV](https://docs.google.com/spreadsheets/d/1Y8QBMxCnE92JRKTVvbeNy8PHVFJygqgDQpkVvzP6AhA/edit#gid=1729752180)
