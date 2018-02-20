@@ -88,7 +88,7 @@ Broken out according to resource type (Collection, Object, Fileset, File).
 - TBD: RDF specified MAP for `@context` node.
 - See our [DRO MAP CSV](https://docs.google.com/spreadsheets/d/1Y8QBMxCnE92JRKTVvbeNy8PHVFJygqgDQpkVvzP6AhA/edit#gid=0)
 
-## File Grouping (Filesets)
+## File Grouping (Fileset)
  *Definition:* Relevant groupings of Files. Maps to HydraWorks:Fileset.
 
 *Structural Expectations*:
@@ -103,3 +103,7 @@ Broken out according to resource type (Collection, Object, Fileset, File).
 *File Grouping Subclasses / Content Types*:
 - n/a (TBD)
 
+*Profile*:
+- See the JSONschema specified MAP here.
+- TBD: RDF specified MAP for `@context` node.
+- See our [File Grouping MAP CSV](https://docs.google.com/spreadsheets/d/1Y8QBMxCnE92JRKTVvbeNy8PHVFJygqgDQpkVvzP6AhA/edit#gid=542063156)
