@@ -138,8 +138,14 @@ Broken out according to resource type (Collection, Object, Fileset, File).
 - Delineates a unit of preservation;
 - Delineates a unit of what our domain versions.
 
-*File Content Types*:
-- TBD (See https://github.com/duraspace/pcdm/blob/master/pcdm-ext/file-format-types.rdf)
+*File Format Types*:
+- See https://github.com/duraspace/pcdm/blob/master/pcdm-ext/file-format-types.rdf
+
+*File Usage Types*:
+- original copies
+- preservation copies
+- derivatives
+- See https://github.com/duraspace/pcdm/blob/master/pcdm-ext/use.rdf
 
 *Profile*:
 - See the JSONschema specified MAP here.
