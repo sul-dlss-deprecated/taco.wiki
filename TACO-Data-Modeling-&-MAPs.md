@@ -151,3 +151,8 @@ Broken out according to resource type (Collection, Object, Fileset, File).
 - See the JSONschema specified MAP here.
 - TBD: RDF specified MAP for `@context` node.
 - See our [File Grouping MAP CSV](https://docs.google.com/spreadsheets/d/1Y8QBMxCnE92JRKTVvbeNy8PHVFJygqgDQpkVvzP6AhA/edit#gid=1729752180)
+
+## Operational Annotations
+Flexible metadata annotations for emerging or not formalized within our domain administrative functions. Can be applied to any Domain resource. 
+
+Reuse the Web Annotation Model.
