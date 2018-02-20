@@ -31,6 +31,7 @@ Broken out according to resource type (Collection, Object, Fileset, File).
 *Structural Expectations*:
 - Can contain zero or more FileSets(s). 
 - Can have zero or more component (member) Digital Repository Objects. 
+- Can have ordered members (component DROs) but it is optional.
 - Can not contain Files or Collections.
 
 *Scope of the abstraction for an DRO within our domain:*
@@ -67,12 +68,14 @@ Broken out according to resource type (Collection, Object, Fileset, File).
 *Structural Expectations*:
 - Can have zero or more member DRO(s) or DRC(s).
 - Can not contain File(s).
+- Can be Ordered or Non-Ordered (i.e. it's member resources can have an order but it is optional).
+- Allows Multiple Membership (i.e. a Digital Repository Object can belong to multiple collections).
 
 *Scope of the abstraction for an DRC within our domain:*
-- Can be Ordered or Non-Ordered 
-- Allows Multiple Membership (i.e. a Digital Repository Object can belong to multiple collections).
-- Can be Discoverable, based on type and access metadata.
-- Can be Preservable, based on type and access metadata.
+- Delineates a discoverable entity; 
+- Delineates a unit of ownership; 
+- Delineates a unit of preservation;
+- Delineates (along with Digital Repository Collections) a unit of what our domain versions.
 
 *Collection Subclasses / Content Types*:
 - Curated collections
