@@ -55,6 +55,7 @@ Broken out according to resource type (Collection, Object, Fileset, File).
 - 3d
 - Agreement
 - Book
+- Dataset
 - Document
 - Geo
 - Image
