@@ -11,10 +11,11 @@ As such, files and filesets are not identified by DRUID. While original filename
 
 # TACO Internal Identifier Schema
 
-*Proposed, not approved yet by Prototype Tech Team.*
+All resources (Collection, Object, Fileset, File) gets an internal UUID that is unique for every `version` change. We have the following set up with our metadata persistence layer for managing expected lookups:
 
-1. Collection (includes all aggregations, such as admin sets): => DRUID_v###
-2. Object: => DRUID_v###
-3. Fileset: => UUID
-4. File: => UUID
+1. database primary id == internal UUID
+2. secondary index of the `version` field alone
+2. secondary index of the `identification.identifier` field alone for the DRUID or UUID
+3. secondary index of a `current` field to get the most recent / current version of a resource
+4. secondary index of `identification.sourceId` for objects + collections to make sure we do not create a new object or collection that has the same `sourceId`
 
