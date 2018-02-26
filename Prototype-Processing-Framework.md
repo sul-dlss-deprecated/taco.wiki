@@ -166,7 +166,7 @@ Being written up.
 ### POST /file with payload = file binary:
 Being written up.
 
-## Error Recovery Framework
+## [Error Recovery Framework](#error-recovery-framework)
 
 In the possible situation where a record is created in TACO but the messaging endpoint is unavailable:
 
