@@ -166,6 +166,16 @@ Being written up.
 ### POST /file with payload = file binary:
 Being written up.
 
+## Error Recovery Framework
+
+In the possible situation where a record is created in TACO but the messaging endpoint is unavailable:
+
+1. Leave record in dynamodb with provided data as is
+1. Log error of connection to kinesis
+1. Error handling framework
+  1. Retries sending unprocessed records to processing
+  1. Ensure provenance / resource state is clear to know that the resource as received but not processed (a simple life-cycle state in MAP)
+
 ## Current Robots + Workflows Steps
 
 Reviewed for first pass of mapping required processing steps to our TACO Processing Framework.
