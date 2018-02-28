@@ -14,8 +14,7 @@ As such, files and filesets are not identified by DRUID. While original filename
 All resources (Collection, Object, Fileset, File) gets an internal UUID that is unique for every `version` change. We have the following set up with our metadata persistence layer for managing expected lookups:
 
 1. database primary id == internal UUID
-2. secondary index of the `version` field alone
-2. secondary index of the `identification.identifier` field alone for the DRUID or UUID
-3. secondary index of a `current` field to get the most recent / current version of a resource
-4. secondary index of `identification.sourceId` for objects + collections to make sure we do not create a new object or collection that has the same `sourceId`
+2. global secondary index with hash `identification.identifier` (this is the DRUID or UUID) and range `version`.
+3. global secondary index with hash `identification.identifier` (this is the DRUID or UUID) and range `currentVersion`.
+4. secondary index of `identification.sourceId` for objects + collections to make sure we do not create a new object or collection that has the same `sourceId`.
 
