@@ -59,14 +59,14 @@
             - If a UUID can be minted, asserted the UUID to Params.Payload at Id (top level)
 - DATA MUNGING
     - Add Version information for all types to the Params.Payload (resource)
-        - Assert Version == 1 (integer) on Params.Payload at version (top level)
-        - Assert Current Version == True (boolean) on Params.Payload at currentVersion (top level)
+        - Assert Version == 1 (integer) on `Resource` at `version` (top level)
+        - Assert Current Version == True (boolean) on `Resource` at `currentVersion` (top level)
     - Add System Metadata
-        - Add a Depositor field using the Agent value 
+        - Add a `Depositor` field using the `Agent` value 
             - (Do we derive this from the Agent on the HTTP request headers? Or expect this is User provided in the metadata payload?)
-- Write the Params.Payload (resource, map[string]interface{}) to DynamoDB
-- Send a Message to Kinesis Stream with internal UUID for Params.Payload (top level id), Type, and “Deposit” as the action (this may change but we send a message, basically)
-- Return to client the DRUID or UUID (the identification.identifier).
+- Write the `Resource` (`map[string]interface{}`) to DynamoDB
+- Send a Message to Kinesis Stream with internal `UUID` for `Resource` (top level id), `Type`, and “Deposit” as the action (this may change but we send a message, basically)
+- Return to client the DRUID or UUID (the `identification.identifier`).
 
 # Deposit File
 
