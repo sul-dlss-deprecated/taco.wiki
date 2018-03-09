@@ -6,15 +6,15 @@ As such, files and filesets are not identified by DRUID. While original filename
 
 1. Collection (includes all aggregations, such as admin sets): => own DRUID across all versions (i.e. DRUID from version 1)
 2. Object: => own DRUID across all versions (i.e. DRUID from version 1)
-3. Fileset: => own completely opaque identifier (checksum-derived or UUID) or same prefixed by Object DRUID-prefixed for human comprehension
-4. File: => own completely opaque identifier (checksum-derived or UUID) or same prefixed by Object DRUID-prefixed for human comprehension
+3. Fileset: => own completely opaque identifier (UUID)
+4. File: => own completely opaque identifier (UUID)
 
 # TACO Internal Identifier Schema
 
 All resources (Collection, Object, Fileset, File) gets an internal UUID that is unique for every `version` change. We have the following set up with our metadata persistence layer for managing expected lookups:
 
 1. database primary id == internal UUID
-2. global secondary index with hash `identification.identifier` (this is the DRUID or UUID) and range `version`.
-3. global secondary index with hash `identification.identifier` (this is the DRUID or UUID) and range `currentVersion`.
+2. global secondary index with hash `identification.identifier` (this is the DRUID or UUID) and range `version` (integer representing the version).
+3. global secondary index with hash `identification.identifier` (this is the DRUID or UUID) and range `currentVersion` (boolean representing whether or not this is the current version).
 4. secondary index of `identification.sourceId` for objects + collections to make sure we do not create a new object or collection that has the same `sourceId`.
 
