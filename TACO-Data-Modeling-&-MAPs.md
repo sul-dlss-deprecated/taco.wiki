@@ -1,6 +1,6 @@
 Generated from the [design work done by the Phase 1 Team](https://docs.google.com/document/d/1er1VfoDT2opdfk3CU0NnJdi87lXzqM-qkKwYYH8QPJE/edit#heading=h.2rdnfcyw58k4).
 
-Table of Contents
+## Table of Contents
 * SDR3 Data Model Overview
 * SDR3 Metadata Application Profiles (MAPs)
   * [MAP Keys](#map-keys)
