@@ -1,0 +1,79 @@
+# Questions Answered by this Documentation:
+
+1. Clarify what processing steps happen when + where within TACO Code
+    1. What data serialization is required for each step
+    2. What other code (using the packages framing) is recommended for each step
+        1. Functions within packages
+        2. New packages?
+    3. What other data specs are required for each step
+    4. Start with our Handlers for this
+2. Clarify what data serialization gets passed through TACO Code
+3. Can we separate out Swagger (+ generated code), MAPs, Example updates to make PRs / shifts smaller
+
+—————————————————
+
+# Deposit Resource
+- Input: operations.DepositResourceParams (struct) > Params
+- Save Params data to variable: 
+    - Save Params.Payload (map[string]interface{}) to a Resource variable
+    - Save Params.Agent to a Agent variable (string, sunet id)
+- Grab, evaluate, & store in a variable the @type value (string, top level of Payload) from the Payload
+- PERMISSIONS
+    - Pass Agent, Type in a call to Permissions Service
+        - If response is True, proceed
+        - If response is False, return an error response to User (“You are not allowed etc.”)
+- Based on @type value, map the Payload to a validation call for that Deposit Type
+- VALIDATION
+    - Input: Params.Payload (map[string]interface{}) & Type (could be passed or known according to code structure)
+    - Encode / Marshal Params.Payload (map[string]interface{}) to JSON string (in memory)
+    - Run JSON Schema Validation on the Payload JSON string against its maps/DepositType.json (knows which to validate against due to knowledge of the Type)
+        - If invalid, handle error response to API caller (i.e. “Missing %v”, field or the like)
+        - If valid, proceed (below)
+    - Run any other type-dependent validation checks
+        - If Type is Collection or Object, Check Params.Payload (map[string]interface{}) for Identification.SourceId (string: map > string: string)
+            - If sourceId exists, retrieve sourceId (string, Payload[“Identification”][“sourceId”])
+                - Call to Dynamo’s SourceId Secondary Index to check that sourceId value does not already exist
+                    - If it already exists, return error to API caller (i.e. “Item is not unique; source ID already exists.”)
+                    - If it does not, proceed (below)
+            - If Identification.SourceId is not in Payload, proceed(below)
+        - Check if Params.Payload for a Collection has Structural.HasMember (array of string, druid + version)
+            - If so, check that all members are either a Collection or an Object (how many calls to check this?)
+        - Check if Params.Payload for a Object has Structural.HasMember (array of string, druid + version)
+            - If so, check that all members are an Object
+        - Check if Params.Payload for a Object has Structural.Contains (array of string, UUID + version)
+            - If so, check that all contained resources are a Fileset
+        - Check if Params.Payload for a Fileset has Structural.ContainedBy (array of string, druid + version)
+            - If so, check that all parents (ContainedBys) are an Object
+        - Check if Params.Payload for a File has Structural.ContainedBy (array of string, UUID + version)
+            - If so, check that all parents (ContainedBys) are an Fileset
+- IDENTIFIER // DATA MUNGING
+    - Request a new ID for the Params.Payload (resource) based on Type
+        - If Type == Collection or Object, request a DRUID
+            - If a DRUID cannot be minted at that time, error out / return a process cannot be completed at this time error
+            - If a DRUID can be minted, asserted the DRUID to Params.Payload at Identification.Identifier
+        - If Type == Fileset or File, generate a UUID
+            - If a UUID cannot be generated at that time, error out / return a process cannot be completed at this time error
+            - If a UUID can be generated, asserted the UUID to Params.Payload at Identification.Identifier
+        - For all Types of resources, generate a (possibly secondary) UUID
+            - If a UUID cannot be minted at that time, error out / return a process cannot be completed at this time error
+            - If a UUID can be minted, asserted the UUID to Params.Payload at Id (top level)
+- DATA MUNGING
+    - Add Version information for all types to the Params.Payload (resource)
+        - Assert Version == 1 (integer) on Params.Payload at version (top level)
+        - Assert Current Version == True (boolean) on Params.Payload at currentVersion (top level)
+    - Add System Metadata
+        - Add a Depositor field using the Agent value 
+            - (Do we derive this from the Agent on the HTTP request headers? Or expect this is User provided in the metadata payload?)
+- Write the Params.Payload (resource, map[string]interface{}) to DynamoDB
+- Send a Message to Kinesis Stream with internal UUID for Params.Payload (top level id), Type, and “Deposit” as the action (this may change but we send a message, basically)
+- Return to client the DRUID or UUID (the identification.identifier).
+
+# Deposit File
+
+# Update Resource
+
+# Update File
+
+# Retrieve Resource
+
+# Delete Resource
