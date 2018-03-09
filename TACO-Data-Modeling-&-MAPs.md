@@ -1,5 +1,7 @@
 Generated from the [design work done by the Phase 1 Team](https://docs.google.com/document/d/1er1VfoDT2opdfk3CU0NnJdi87lXzqM-qkKwYYH8QPJE/edit#heading=h.2rdnfcyw58k4).
 
+This page is a Work in Progress, being iteratively updated as TACO refines our requirements and models.
+
 ## Table of Contents
 * SDR3 Data Model Overview
 * SDR3 Metadata Application Profiles (MAPs)
@@ -8,6 +10,8 @@ Generated from the [design work done by the Phase 1 Team](https://docs.google.co
   * [Digital Repository Collection (DRC)](#digital-repository-collection-drc-aka-collection)
   * [File Grouping / Fileset](#file-grouping-fileset)
   * [File](#file)
+  * [Agents](#agents)
+  * [Annotation](#operational-annotations)
 
 # SDR3 Data Model Overview
 
@@ -152,6 +156,14 @@ Broken out according to resource type (Collection, Object, Fileset, File).
 - See the JSONschema specified MAP here.
 - TBD: RDF specified MAP for `@context` node.
 - See our [File Grouping MAP CSV](https://docs.google.com/spreadsheets/d/1Y8QBMxCnE92JRKTVvbeNy8PHVFJygqgDQpkVvzP6AhA/edit#gid=1729752180)
+
+## Agents
+*Definition:* An Agent - Person, Group, Organization, or other Acting body.
+
+*Profile*:
+- See the JSONschema specified MAP here.
+- TBD: RDF specified MAP for `@context` node.
+- See our [File Grouping MAP CSV](https://docs.google.com/spreadsheets/d/1Y8QBMxCnE92JRKTVvbeNy8PHVFJygqgDQpkVvzP6AhA/edit#gid=1532890312)
 
 ## Operational Annotations
 Flexible metadata annotations for emerging or not formalized within our domain administrative functions. Can be applied to any Domain resource. 
