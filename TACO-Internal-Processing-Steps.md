@@ -1,5 +1,7 @@
 # Questions Answered by this Documentation
 
+WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE CAN EDIT
+
 1. Clarify what processing steps happen when + where within TACO Code
     1. What data serialization is required for each step
     2. What other code (using the packages framing) is recommended for each step
