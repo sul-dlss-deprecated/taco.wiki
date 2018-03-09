@@ -1,4 +1,4 @@
-# Questions Answered by this Documentation:
+# Questions Answered by this Documentation
 
 1. Clarify what processing steps happen when + where within TACO Code
     1. What data serialization is required for each step
