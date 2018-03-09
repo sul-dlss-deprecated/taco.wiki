@@ -13,39 +13,39 @@
 —————————————————
 
 # Deposit Resource
-- Input: operations.DepositResourceParams (struct) > Params
-- Save Params data to variable: 
-    - Save Params.Payload (map[string]interface{}) to a Resource variable
-    - Save Params.Agent to a Agent variable (string, sunet id)
-- Grab, evaluate, & store in a variable the @type value (string, top level of Payload) from the Payload
-- PERMISSIONS
-    - Pass Agent, Type in a call to Permissions Service
-        - If response is True, proceed
-        - If response is False, return an error response to User (“You are not allowed etc.”)
-- Based on @type value, map the Payload to a validation call for that Deposit Type
+- Input: `operations.DepositResourceParams` (struct) > `Params`
+- Save `Params` data to variable: 
+    - Save `Params.Payload` (`map[string]interface{}`) to a `Resource` variable
+    - Save `Params.Agent` to a `Agent` variable (string, sunet id)
+- Grab, evaluate, & store in a variable the `Resource` `@type` value (string, top level of Payload)
+- **PERMISSIONS**
+    - Pass `Agent`, `Type` in a call to Permissions Service
+        - If response is `True`, proceed
+        - If response is `False`, return an error response to User (“You are not allowed etc.”)
+- Based on `@type` value, map the `Resource` to a validation call for that Deposit Type
 - VALIDATION
-    - Input: Params.Payload (map[string]interface{}) & Type (could be passed or known according to code structure)
-    - Encode / Marshal Params.Payload (map[string]interface{}) to JSON string (in memory)
-    - Run JSON Schema Validation on the Payload JSON string against its maps/DepositType.json (knows which to validate against due to knowledge of the Type)
+    - Input: `Resource` (`map[string]interface{}`) & `Type` (could be passed or known according to code structure)
+    - Encode / Marshal `Resource` (`map[string]interface{}`) to a JSON String
+    - Run JSON Schema Validation on the Resource JSON string against its `maps/DepositType.json` (knows which to validate against due to knowledge of the Type)
         - If invalid, handle error response to API caller (i.e. “Missing %v”, field or the like)
         - If valid, proceed (below)
     - Run any other type-dependent validation checks
-        - If Type is Collection or Object, Check Params.Payload (map[string]interface{}) for Identification.SourceId (string: map > string: string)
-            - If sourceId exists, retrieve sourceId (string, Payload[“Identification”][“sourceId”])
-                - Call to Dynamo’s SourceId Secondary Index to check that sourceId value does not already exist
+        - If `Type` is `Collection` or `Object`, Check `Resource` (`map[string]interface{}`) for `Identification.SourceId` (`string: map` > `string: string`)
+            - If `sourceId` exists, retrieve `sourceId` (`string`, `Payload[“Identification”][“sourceId”]`)
+                - Call to Dynamo’s SourceId Secondary Index to check that `sourceId` value does not already exist
                     - If it already exists, return error to API caller (i.e. “Item is not unique; source ID already exists.”)
                     - If it does not, proceed (below)
-            - If Identification.SourceId is not in Payload, proceed(below)
-        - Check if Params.Payload for a Collection has Structural.HasMember (array of string, druid + version)
+            - If `Identification.SourceId` is not in Resource, proceed(below)
+        - Check if `Params.Payload` for a `Collection` has `Structural.HasMember` (array of string, druid + version)
             - If so, check that all members are either a Collection or an Object (how many calls to check this?)
-        - Check if Params.Payload for a Object has Structural.HasMember (array of string, druid + version)
+        - Check if `Params.Payload` for a `Object` has `Structural.HasMember` (array of string, druid + version)
             - If so, check that all members are an Object
-        - Check if Params.Payload for a Object has Structural.Contains (array of string, UUID + version)
+        - Check if `Params.Payload` for a `Object` has `Structural.Contains` (array of string, UUID + version)
             - If so, check that all contained resources are a Fileset
-        - Check if Params.Payload for a Fileset has Structural.ContainedBy (array of string, druid + version)
-            - If so, check that all parents (ContainedBys) are an Object
-        - Check if Params.Payload for a File has Structural.ContainedBy (array of string, UUID + version)
-            - If so, check that all parents (ContainedBys) are an Fileset
+        - Check if `Params.Payload` for a `Fileset` has `Structural.ContainedBy` (array of string, druid + version)
+            - If so, check that all parents (`ContainedBys`) are an Object
+        - Check if `Params.Payload` for a File has `Structural.ContainedBy` (array of string, UUID + version)
+            - If so, check that all parents (`ContainedBys`) are an Fileset
 - IDENTIFIER // DATA MUNGING
     - Request a new ID for the Params.Payload (resource) based on Type
         - If Type == Collection or Object, request a DRUID
