@@ -5,10 +5,8 @@ Taken from the original work in the [Prototype Processing Framework](https://git
 WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE CAN EDIT
 
 1. Clarify what processing steps happen when + where within TACO Code
-    1. What data serialization is required for each step: Recommendation is 
-    2. What other code (using the packages framing) is recommended for each step
-        1. Functions within packages
-        2. New packages?
+    1. What data serialization is required for each step: Recommendation is to use `map[string]interface{}`.
+    2. What other code (using the packages framing) is recommended for each step.
     3. What other data specs are required for each step
     4. Start with our Handlers for this
 2. Clarify what data serialization gets passed through TACO Code
@@ -18,9 +16,9 @@ WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE
 
 # Deposit Resource
 - Input: `operations.DepositResourceParams` (struct) > `Params`
-- Save `Params` data to variable: 
-    - Save `Params.Payload` (`map[string]interface{}`) to a `Resource` variable
-    - Save `Params.Agent` to a `Agent` variable (string, sunet id)
+- Save `Params` data to variables: 
+    - Save `Params.Payload` (`map[string]interface{}`) to `resource` variable
+    - Save `params.HTTPRequest.Header.["On-Behalf-Of"]` (string) to `agent` variable
 - Grab, evaluate, & store in a variable the `Resource` `@type` value (string, top level of Payload)
 - **PERMISSIONS**
     - Pass `Agent`, `Type` in a call to Permissions Service
