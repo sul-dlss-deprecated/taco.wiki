@@ -19,7 +19,7 @@ WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE
 - Save `Params` data to variables: 
     - Save `Params.Payload` (`map[string]interface{}`) to `resource` variable
     - Save `params.HTTPRequest.Header.["On-Behalf-Of"]` (string) to `agent` variable
-- Grab, evaluate, & store in a variable the `Resource` `@type` value (string, top level of Payload)
+    - Save `resource` `@type` value (string) to `resourcetype` variable
 - **PERMISSIONS**
     - Pass `Agent`, `Type` in a call to Permissions Service
         - If response is `True`, proceed
