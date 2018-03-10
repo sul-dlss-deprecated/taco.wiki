@@ -1,9 +1,11 @@
 # Questions Answered by this Documentation
 
+Taken from the original work in the [Prototype Processing Framework](https://github.com/sul-dlss-labs/taco/wiki/Prototype-Processing-Framework#taco-processing-steps-to-become-directed-acyclic-graphs).
+
 WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE CAN EDIT
 
 1. Clarify what processing steps happen when + where within TACO Code
-    1. What data serialization is required for each step
+    1. What data serialization is required for each step: Recommendation is 
     2. What other code (using the packages framing) is recommended for each step
         1. Functions within packages
         2. New packages?
