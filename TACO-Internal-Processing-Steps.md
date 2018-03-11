@@ -16,16 +16,17 @@ WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE
 
 # Deposit Resource
 - Input: `operations.DepositResourceParams` (struct) > `Params`
-- Save `Params` data to variables: 
+- Request handling: save `Params` data to variables: 
     - Save `Params.Payload` (`map[string]interface{}`) to `resource` variable
     - Save `params.HTTPRequest.Header.["On-Behalf-Of"]` (string) to `agent` variable
-    - Save `resource` `@type` value (string) to `resourcetype` variable
-- **PERMISSIONS**
-    - Pass `Agent`, `Type` in a call to Permissions Service
-        - If response is `True`, proceed
-        - If response is `False`, return an error response to User (“You are not allowed etc.”)
-- Based on `@type` value, map the `Resource` to a validation call for that Deposit Type
+    - Save `resource.@type` value (URI string) to `resourcetype` variable
+    - If any of the above are empty or an unrecognized value (for `resourcetype`), return data Error to Client.
+- Permissions check:
+    - Pass `agent`, `resourcetype` to Permissions Service via HTTP call
+        - If response from Permissions Service is `True`, proceed
+        - If response from Permissions Service is `False`, return an error response to User (“You are not allowed etc.”)
 - VALIDATION
+- Based on `resourcetype` value, map the `Resource` to a deposit validation call
     - Input: `Resource` (`map[string]interface{}`) & `Type` (could be passed or known according to code structure)
     - Encode / Marshal `Resource` (`map[string]interface{}`) to a JSON String
     - Run JSON Schema Validation on the Resource JSON string against its `maps/DepositType.json` (knows which to validate against due to knowledge of the Type)
