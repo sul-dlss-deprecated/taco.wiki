@@ -17,59 +17,68 @@ WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE
 # Deposit Resource
 - Input: `operations.DepositResourceParams` (struct) > `Params`
 - Request handling: save `Params` data to variables: 
-    - Save `Params.Payload` (`map[string]interface{}`) to `resource` variable
-    - Save `params.HTTPRequest.Header.["On-Behalf-Of"]` (string) to `agent` variable
-    - Save `resource.@type` value (URI string) to `resourcetype` variable
-    - If any of the above are empty or an unrecognized value (for `resourcetype`), return data Error to Client.
+    - Save `Params.Payload` (`map[string]interface{}`) to `Resource` variable
+    - Save `params.HTTPRequest.Header.["On-Behalf-Of"]` (string) to `Agent` variable
+    - Save `resource["@type"]` value (URI string) to `Resourcetype` (string, controlled value) variable
+    - If any of the above are empty or an unrecognized value (for `Resourcetype`), return data error to Client.
 - Permissions check:
-    - Pass `agent`, `resourcetype` to Permissions Service via HTTP call
+    - Pass `Agent`, `Resourcetype` to Permissions Service via HTTP call
         - If response from Permissions Service is `True`, proceed
-        - If response from Permissions Service is `False`, return an error response to User (“You are not allowed etc.”)
-- VALIDATION
-- Based on `resourcetype` value, map the `Resource` to a deposit validation call
-    - Input: `Resource` (`map[string]interface{}`) & `Type` (could be passed or known according to code structure)
-    - Encode / Marshal `Resource` (`map[string]interface{}`) to a JSON String
-    - Run JSON Schema Validation on the Resource JSON string against its `maps/DepositType.json` (knows which to validate against due to knowledge of the Type)
-        - If invalid, handle error response to API caller (i.e. “Missing %v”, field or the like)
-        - If valid, proceed (below)
-    - Run any other type-dependent validation checks
-        - If `Type` is `Collection` or `Object`, Check `Resource` (`map[string]interface{}`) for `Identification.SourceId` (`string: map` > `string: string`)
-            - If `sourceId` exists, retrieve `sourceId` (`string`, `Payload[“Identification”][“sourceId”]`)
-                - Call to Dynamo’s SourceId Secondary Index to check that `sourceId` value does not already exist
-                    - If it already exists, return error to API caller (i.e. “Item is not unique; source ID already exists.”)
-                    - If it does not, proceed (below)
-            - If `Identification.SourceId` is not in Resource, proceed(below)
-        - Check if `Params.Payload` for a `Collection` has `Structural.HasMember` (array of string, druid + version)
-            - If so, check that all members are either a Collection or an Object (how many calls to check this?)
-        - Check if `Params.Payload` for a `Object` has `Structural.HasMember` (array of string, druid + version)
-            - If so, check that all members are an Object
-        - Check if `Params.Payload` for a `Object` has `Structural.Contains` (array of string, UUID + version)
-            - If so, check that all contained resources are a Fileset
-        - Check if `Params.Payload` for a `Fileset` has `Structural.ContainedBy` (array of string, druid + version)
-            - If so, check that all parents (`ContainedBys`) are an Object
-        - Check if `Params.Payload` for a File has `Structural.ContainedBy` (array of string, UUID + version)
-            - If so, check that all parents (`ContainedBys`) are an Fileset
-- IDENTIFIER // DATA MUNGING
-    - Request a new ID for the Params.Payload (resource) based on Type
-        - If Type == Collection or Object, request a DRUID
-            - If a DRUID cannot be minted at that time, error out / return a process cannot be completed at this time error
-            - If a DRUID can be minted, asserted the DRUID to Params.Payload at Identification.Identifier
-        - If Type == Fileset or File, generate a UUID
-            - If a UUID cannot be generated at that time, error out / return a process cannot be completed at this time error
-            - If a UUID can be generated, asserted the UUID to Params.Payload at Identification.Identifier
-        - For all Types of resources, generate a (possibly secondary) UUID
-            - If a UUID cannot be minted at that time, error out / return a process cannot be completed at this time error
-            - If a UUID can be minted, asserted the UUID to Params.Payload at Id (top level)
-- DATA MUNGING
-    - Add Version information for all types to the Params.Payload (resource)
-        - Assert Version == 1 (integer) on `Resource` at `version` (top level)
-        - Assert Current Version == True (boolean) on `Resource` at `currentVersion` (top level)
-    - Add System Metadata
-        - Add a `Depositor` field using the `Agent` value 
-            - (Do we derive this from the Agent on the HTTP request headers? Or expect this is User provided in the metadata payload?)
-- Write the `Resource` (`map[string]interface{}`) to DynamoDB
-- Send a Message to Kinesis Stream with internal `UUID` for `Resource` (top level id), `Type`, and “Deposit” as the action (this may change but we send a message, basically)
-- Return to client the DRUID or UUID (the `identification.identifier`).
+        - If response from Permissions Service is `False`, return a permissions error response to User (“You are not allowed etc.”)
+- **Validation Checks:** Based on `Resourcetype` value, map the `Resource` to the appropriate deposit validation call
+  - Input: `Resource` (`map[string]interface{}`) & `Resourcetype` (string)
+  - Encode / Marshal `Resource` (`map[string]interface{}`) to a JSON String
+  - Run JSON Schema Validation on the Resource JSON string against its `maps/DepositType.json` (knows which to validate against due to `Resourcetype`)
+    - If invalid, return data error to API caller (e.g. “Missing %v”, field)
+    - If valid, proceed (below)
+  - Run any other type-dependent validation checks
+    - If `Resourcetype` is `Collection` or `Object`:
+      - Check `Resource` (`map[string]interface{}`) for `Identification.SourceId` (`string: map` > `string: string`, will require casting)
+        - If `Resource.Identification.SourceId` exists, retrieve & save to `sourceId` (string):
+          - Call to Dynamo’s SourceId Secondary Index to check that `sourceId` value does not already exist
+            - If it already exists, return error to API caller (i.e. “Item is not unique; source ID already exists.”)
+            - If it does not, proceed
+        - If `Identification.SourceId` is not in Resource, proceed
+    - If `Resourcetype` == `Collection`:
+      - Check if `Resource` for a `Collection` has `Structural.HasMember` (array of string, druid + version)
+        - If so, check that all members are either type `Collection` or type `Object`
+        - If not, proceed
+    - If `Resourcetype` == `Object`:
+      - Check if `Resource` for a `Object` has `Structural.HasMember` (array of string, druid + version)
+        - If so, check that all members have `@type` == `Object URI`
+        - If not, proceed
+      - Check if `Resource` for a `Object` has `Structural.Contains` (array of string, UUID + version)
+        - If so, check that all contained resources have `@type` == `Fileset URI`
+        - If not, proceed
+    - If `Resourcetype` == `Fileset`:
+      - Check if `Resource` for a `Fileset` has `Structural.ContainedBy` (array of string, druid + version)
+        - If so, check that all parents (`ContainedBys`) ave `@type` == `Object URI`
+        - If not, return structural data error (e.g. "You are creating a Fileset without a representative Object")
+    - If `Resourcetype` == `File`:
+      - Check if `Resource` for a File has `Structural.ContainedBy` (array of string, UUID + version)
+        - If so, check that all parents (`ContainedBys`) have `@type` == `Fileset URI`
+        - If not, return structural data error (e.g. "You are creating a File without a container Fileset")
+- **Identifiers Minting:** Request a new ID(s) for `Resource` based on `Resourcetype`
+  - If `ResourceType` == `Collection` or `Object`, request a DRUID (SDR Identifier)
+    - If DRUID minted, assert the DRUID to `Resource` at `Identification.Identifier` (map, string) (requires casting)
+    - If DRUID cannot be minted, error out / return a process cannot be completed at this time error to client.
+  - If `ResourceType` == `Fileset` or `File`, generate a UUID (SDR Identifier)
+    - If UUID generated, assert the UUID to `Resource` at `Identification.Identifier` (map, string) (requires casting)
+    - If UUID cannot be generated, error out / return a process cannot be completed at this time error to client.
+  - For all `resourceType` values, generate a secondary UUID (TACO Internal Identifier)
+     - If UUID can be minted, asserted the UUID to `Resource` at `Id` (string)
+     - If UUID cannot be generated, error out / return a process cannot be completed at this time error to client.
+- **System Data Munging:**
+  - Add Version information
+    - On `Resource`, assert `version` (top level field) == `1` (integer).
+    - On `Resource`, assert `currentVersion` (top level) == `True` (boolean).
+  - Add System Metadata
+    - On `Resource`, assert `depositor` (top level field, `Agent` object) using `Agent` value (open policy question here).
+- **Persist Resource Metadata:**
+  - Write `Resource` (`map[string]interface{}`) to DynamoDB.
+- **Notify Processing Stream:**
+  - Send Message to Kinesis Router Stream with TACO Internal Identifier (`Resource.Id` [string, UUID]), `Resourcetype`, & Action == `Deposit` (this may and probably will continue to evolve).
+- Return to client the SDR Identifier (`Resource.identification.identifier` [string, DRUID]).
 
 # Deposit File
 
