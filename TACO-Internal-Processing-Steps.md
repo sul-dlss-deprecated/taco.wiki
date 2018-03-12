@@ -82,10 +82,19 @@ WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE
 
 # Deposit File
 
+
 # Update Resource
 
 # Update File
 
 # Retrieve Resource
+
+- Input: `operations.ResourceParams` (struct) > `Params`
+- Request handling: save `Params` data to variables: 
+- Permissions check:
+    - Pass `Agent`, `Resourcetype` to Permissions Service via HTTP call
+- **Query Resource Metadata:**
+  - Write `Resource` (`map[string]interface{}`) to DynamoDB.
+- Return to client ...
 
 # Delete Resource
