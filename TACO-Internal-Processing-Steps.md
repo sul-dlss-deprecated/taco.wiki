@@ -15,8 +15,8 @@ WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE
 —————————————————
 
 # Deposit Resource
-- Input: `operations.DepositResourceParams` (struct) > `Params`
-- Request handling: save `Params` data to variables: 
+- **Input:** `operations.DepositResourceParams` (struct) > `Params`
+- **Request handling:** save `Params` data to variables: 
     - Save `Params.Payload` (`map[string]interface{}`) to `Resource` variable
     - Save `params.HTTPRequest.Header.["On-Behalf-Of"]` (string) to `Agent` variable
     - Save `resource["@type"]` value (URI string) to `Resourcetype` (string, controlled value) variable
@@ -89,8 +89,8 @@ WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE
 
 # Retrieve Resource
 
-- Input: `operations.RetrieveResourceParams` (struct) > `Params`
-- Request handling: save `Params` data to variables: 
+- **Input:** `operations.RetrieveResourceParams` (struct) > `Params`
+- **Request handling:** save `Params` data to variables: 
   - `params.ID` to variable `requestedID` (string): provided resource identifier to retrieve.
   - `params.Version` to variable `requestedVersion` (integer | null): provided version of resource to retrieve.
   - `params.HTTPRequest.Header.["On-Behalf-Of"]` (string) to `Agent` variable.
@@ -114,7 +114,7 @@ WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE
     - Pass `Agent`, `Resourcetype`, `Retrieve`, `requestedID` to Permissions Service via HTTP call
         - If response from Permissions Service is `True`, proceed
         - If response from Permissions Service is `False`, return a permissions error response to User (“You are not allowed etc.”)
-- Cast `Resource` (`map[string]interface{}`) to `models.GenericResource`
+- Save `Resource` (`map[string]interface{}`) as instance of `models.GenericResource`
 - Return to client `Resource` as payload through `operations.NewRetrieveResourceOK().WithPayload(response)`
 
 # Delete Resource
