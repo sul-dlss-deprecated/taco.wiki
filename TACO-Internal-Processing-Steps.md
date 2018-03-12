@@ -21,8 +21,8 @@ WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE
     - Save `params.HTTPRequest.Header.["On-Behalf-Of"]` (string) to `Agent` variable
     - Save `resource["@type"]` value (URI string) to `Resourcetype` (string, controlled value) variable
     - If any of the above are empty or an unrecognized value (for `Resourcetype`), return data error to Client.
-- Permissions check:
-    - Pass `Agent`, `Resourcetype` to Permissions Service via HTTP call
+- **Permissions check:**
+    - Pass `Agent`, `Resourcetype`, `Deposit` to Permissions Service via HTTP call
         - If response from Permissions Service is `True`, proceed
         - If response from Permissions Service is `False`, return a permissions error response to User (“You are not allowed etc.”)
 - **Validation Checks:** Based on `Resourcetype` value, map the `Resource` to the appropriate deposit validation call
@@ -89,12 +89,32 @@ WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE
 
 # Retrieve Resource
 
-- Input: `operations.ResourceParams` (struct) > `Params`
+- Input: `operations.RetrieveResourceParams` (struct) > `Params`
 - Request handling: save `Params` data to variables: 
-- Permissions check:
-    - Pass `Agent`, `Resourcetype` to Permissions Service via HTTP call
-- **Query Resource Metadata:**
-  - Write `Resource` (`map[string]interface{}`) to DynamoDB.
-- Return to client ...
+  - `params.ID` to variable `requestedID` (string): provided resource identifier to retrieve.
+  - `params.Version` to variable `requestedVersion` (integer | null): provided version of resource to retrieve.
+  - `params.HTTPRequest.Header.["On-Behalf-Of"]` (string) to `Agent` variable.
+- **Query Resource (ID, Version) from Metadata Persistence Layer:**
+  - If `Version` exists / was provided:
+    - Query DynamoDB `resources` table for `id` == `ID`, `version` == `Version`
+    - Save response `map[string]*dynamoAttribute` to `GenericResource` map (i.e. `map[string]interface{}`)
+    - if no records are returned from Dynamo:
+      - return a Resource Not Found error to client
+    - if a record is found from Dynamo:
+      - Save response `map[string]*dynamoAttribute` to `GenericResource` map (i.e. `map[string]interface{}`)
+      - Return `GenericResource` to Resource
+  - If `Version` is null / was not provided:
+    - Query DynamoDB `resources` table for `id` == `ID` && `currentVersion` == `true`
+    - if no records are returned from Dynamo:
+      - return a Resource Not Found error to client
+    - if a record is found from Dynamo:
+      - Save response `map[string]*dynamoAttribute` to `GenericResource` map (i.e. `map[string]interface{}`)
+      - Return `GenericResource` to `Resource`
+- **Permissions check:**
+    - Pass `Agent`, `Resourcetype`, `Retrieve`, `requestedID` to Permissions Service via HTTP call
+        - If response from Permissions Service is `True`, proceed
+        - If response from Permissions Service is `False`, return a permissions error response to User (“You are not allowed etc.”)
+- Cast `Resource` (`map[string]interface{}`) to `models.GenericResource`
+- Return to client `Resource` as payload through `operations.NewRetrieveResourceOK().WithPayload(response)`
 
 # Delete Resource
