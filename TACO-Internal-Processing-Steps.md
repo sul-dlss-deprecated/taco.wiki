@@ -125,12 +125,7 @@ WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE
   - Send Message to Kinesis Router Stream with TACO Internal Identifier (`Resource.Id` [string, UUID]), `File`, & Action == `Deposit` (this may and probably will continue to evolve).
 - Return to client the SDR Identifier (`Resource.identification.identifier` [string, UUID]).
 
-# Update Resource
-
-# Update File
-
 # Retrieve Resource
-
 - **Input:** `operations.RetrieveResourceParams` (struct) > `Params`
 - **Request handling:** save `Params` data to variables:
   - `params.ID` to variable `requestedID` (string): provided resource identifier to retrieve.
@@ -158,5 +153,102 @@ WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE
         - If response from Permissions Service is `False`, return a permissions error response to User (“You are not allowed etc.”)
 - Save `Resource` (`map[string]interface{}`) as instance of `models.GenericResource`
 - Return to client `Resource` as payload through `operations.NewRetrieveResourceOK().WithPayload(response)`
+
+# Update Resource
+- **Input:** `operations.DepositResourceParams` (struct) > `Params`
+- **Request handling:** save `Params` data to variables:
+  - `params.ID` to variable `requestedID` (string): provided resource identifier to retrieve.
+  - `params.Payload` (`map[string]interface{}`) to `NewResource` variable
+  - `params.HTTPRequest.Header.["On-Behalf-Of"]` (string) to `Agent` variable
+  - `resource["@type"]` value (URI string) to `Resourcetype` (string, controlled value) variable
+  - If any of the above are empty or an unrecognized value (for `Resourcetype`), return data error to Client.
+- **Query Resource (ID, Version) from Metadata Persistence Layer:**
+  - Query DynamoDB `resources` table for `id` == `ID` && `currentVersion` == `true`
+  - If no records are returned from Dynamo:
+    - Return a `Resource Not Found` error to client
+  - if a record is found from Dynamo:
+    - Save response `map[string]*dynamoAttribute` to `GenericResource` map (i.e. `map[string]interface{}`)
+    - Return `GenericResource` to `ExistingResource`
+- **Permissions check:**
+  - Pass `Agent`, `Resourcetype`, `Update`, `requestedID` to Permissions Service via HTTP call
+    - If response from Permissions Service is `True`, proceed
+    - If response from Permissions Service is `False`, return a permissions error response to User (“You are not allowed etc.”)
+- **Validation Checks:** Based on `Resourcetype` value, map the `NewResource` to the appropriate validation call
+  - Input: `NewResource` (`map[string]interface{}`) & `Resourcetype` (string)
+  - Encode / Marshal `NewResource` (`map[string]interface{}`) to a JSON String
+  - Run JSON Schema Validation on the `NewResource` JSON string against its `maps/[ResourceType].json`
+    - If invalid, return data error to API caller (e.g. “Missing %v”, field)
+    - If valid, proceed (below)
+  - Run any other type-dependent validation checks
+    - If `Resourcetype` is `Collection` or `Object`:
+      - Check `NewResource` (`map[string]interface{}`) for a new or changed `Identification.SourceId` (`string: map` > `string: string`, will require casting)
+        - If `NewResource.Identification.SourceId` exists and is changed, retrieve & save to `sourceId` (string):
+          - Call to Dynamo’s SourceId Secondary Index to check that `sourceId` value does not already exist (except for `OldRecord`)
+            - If it already exists, return error to API caller (i.e. “Item is not unique; source ID already exists.”)
+            - If it does not, proceed
+        - If `Identification.SourceId` is not in `NewResource` or has not changed from `ExistingResource`, proceed
+    - If `Resourcetype` == `Collection`:
+      - Check if `NewResource` for a `Collection` has new or changed `Structural.HasMember` (array of string, druid + version)
+        - If so, check that all members are either type `Collection` or type `Object`
+        - If not (or it hasn't changed from `ExistingResource`), proceed
+    - If `Resourcetype` == `Object`:
+      - Check if `Resource` for a `Object` has new or changed `Structural.HasMember` (array of string, druid + version)
+        - If so, check that all members have `@type` == `Object URI`
+        - If not (or it hasn't changed from `ExistingResource`), proceed
+      - Check if `Resource` for a `Object` has new or changed `Structural.Contains` (array of string, UUID + version)
+        - If so, check that all contained resources have `@type` == `Fileset URI`
+        - If not (or it hasn't changed from `ExistingResource`), proceed
+    - If `Resourcetype` == `Fileset`:
+      - Check if `Resource` for a `Fileset` has new or changed `Structural.ContainedBy` (array of string, druid + version)
+        - If so, check that all parents (`ContainedBys`) ave `@type` == `Object URI`
+        - If not, return structural data error (e.g. "You are creating a Fileset without a representative Object")
+        - If it hasn't changed from `ExistingResource`, proceed
+    - If `Resourcetype` == `File`:
+      - Check if `Resource` for a File has new or changed `Structural.ContainedBy` (array of string, UUID + version)
+        - If so, check that all parents (`ContainedBys`) have `@type` == `Fileset URI`
+        - If not, return structural data error (e.g. "You are creating a File without a container Fileset")
+        - If it hasn't changed from `ExistingResource`, proceed
+- **System Data Munging:**
+  - Handle Version changes
+    - If `NewResource.version` (integer) is same as `ExistingResource.version` (integer):
+      - Proceed with overlaying `NewResource` on `ExistingResource`
+        - **Add System Metadata:**
+          - On merged `NewResource`, assert `Administrative.remediatedBy` (`Agent` object) using `Agent` value.
+        - **Persist Resource Metadata:**
+          - Write merged `NewResource` (`map[string]interface{}`) to DynamoDB.
+        - **Notify Processing Stream:**
+          - Send Message to Kinesis Router Stream with TACO Internal Identifier (`NewResource.Id` [string, UUID]), `Resourcetype`, & Action == `Update` (this may and probably will continue to evolve).
+    - If `NewResource.version` (integer) differs from `ExistingResource.version` (integer):
+      - Proceed with overlaying `NewResource` on `ExistingResource`
+      - **Create new DynamoDB record with merged `NewResource`:**
+        - **Identifier Minting:** Request a new TACO Internal ID for merged `NewResource`
+          - Generate a secondary UUID (TACO Internal Identifier) & overwrite the UUID to `Resource` at `Id` (string)
+             - If UUID cannot be generated, error out / return a process cannot be completed at this time error to client.
+        - **Update Version Metadata on `NewResource`:**
+          - On merged `NewResource`, assert `version` (top level field) == `NewResource.version` + 1 (integer).
+          - On merged `NewResource`, assert `currentVersion` (top level) == `True` (boolean).
+          - On merged `NewResource`, assert `previousVersion` (top level) == `OldResource.id` (string, UUID).
+        - **Add System Metadata:**
+          - On merged `NewResource`, assert `Administrative.remediatedBy` (`Agent` object) using `Agent` value.
+        - **Persist Resource Metadata:**
+          - Write merged `NewResource` (`map[string]interface{}`) to DynamoDB.
+        - **Notify Processing Stream:**
+          - Send Message to Kinesis Router Stream with TACO Internal Identifier (`NewResource.Id` [string, UUID]), `Resourcetype`, & Action == `NewVersion` (this may and probably will continue to evolve).
+      - **Update exsting DynamoDB record for `ExistingResource`:**
+        - **Update Version Metadata on `NewResource`:**
+          - On `ExistingResource`, assert `currentVersion` (top level) == `False` (boolean).
+          - On `ExistingResource`, assert `followingVersion` (top level) == merged `NewResource.id` (string, UUID).
+        - **Update System Metadata:**
+          - On `ExistingResource`, assert `Administrative.remediatedBy` (`Agent` object) using `Agent` value.
+          - On `ExistingResource`, assert `Access.access`, `Access.download` == `Dark` (need to confirm).
+          - On `ExistingResource`, assert Permissions to admin only editing (need to confirm).
+        - **Persist Resource Metadata:**
+          - Write updated `ExistingResource` (`map[string]interface{}`) to DynamoDB.
+        - **Notify Processing Stream:**
+          - Send Message to Kinesis Router Stream with TACO Internal Identifier (`ExistingResource.Id` [string, UUID]), `Resourcetype`, & Action == `OldVersion` (this may and probably will continue to evolve).
+    - Return to client the SDR Identifier (`NewResource.identification.identifier` [string, DRUID], should not have changed).
+
+# Update File
+
 
 # Delete Resource
