@@ -227,7 +227,7 @@ WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE
         - **Update Version Metadata on `NewResource`:**
           - On merged `NewResource`, assert `version` (top level field) == `NewResource.version` + 1 (integer).
           - On merged `NewResource`, assert `currentVersion` (top level) == `True` (boolean).
-          - On merged `NewResource`, assert `previousVersion` (top level) == `OldResource.id` (string, UUID).
+          - On merged `NewResource`, assert `precedingVersion` (top level) == `OldResource.id` (string, UUID).
         - **Add System Metadata:**
           - On merged `NewResource`, assert `Administrative.remediatedBy` (`Agent` object) using `Agent` value.
         - **Persist Resource Metadata:**
@@ -252,3 +252,35 @@ WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE
 
 
 # Delete Resource
+- **Input:** `operations.RetrieveResourceParams` (struct) > `Params`
+- **Request handling:** save `Params` data to variables:
+  - `params.ID` to variable `requestedID` (string): provided resource identifier to retrieve.
+  - `params.Version` to variable `requestedVersion` (integer | null): provided version of resource to retrieve.
+  - `params.HTTPRequest.Header.["On-Behalf-Of"]` (string) to `Agent` variable.
+- **Query Resource (ID, Version) from Metadata Persistence Layer:**
+  - If `Version` exists / was provided:
+    - Query DynamoDB `resources` table for `id` == `ID`, `version` == `Version`
+    - Save response `map[string]*dynamoAttribute` to `GenericResource` map (i.e. `map[string]interface{}`)
+    - if no records are returned from Dynamo:
+      - return a Resource Not Found error to client
+    - if a record is found from Dynamo:
+      - Save response `map[string]*dynamoAttribute` to `GenericResource` map (i.e. `map[string]interface{}`)
+      - Return `GenericResource` to Resource
+  - If `Version` is null / was not provided:
+    - Query DynamoDB `resources` table for `id` == `ID` && `currentVersion` == `true`
+    - if no records are returned from Dynamo:
+      - return a Resource Not Found error to client
+    - if a record is found from Dynamo:
+      - Save response `map[string]*dynamoAttribute` to `GenericResource` map (i.e. `map[string]interface{}`)
+      - Return `GenericResource` to `Resource`
+- **Permissions check:**
+    - Pass `Agent`, `Resourcetype`, `Delete`, `requestedID` to Permissions Service via HTTP call
+        - If response from Permissions Service is `True`, proceed
+        - If response from Permissions Service is `False`, return a permissions error response to User (“You are not allowed etc.”)
+- **Delete Resource:**
+  - If `ResourceType` == `Collection` or `Object` or `Fileset`:
+    - Delete that DynamoDB record that matches `id` == `requestedID` (string) and `Resource.version` == `Version` (integer)
+  - If `ResourceType` == `File`:
+    - Delete the S3 file at `Resource.location` (string, IRI).
+    - Delete that DynamoDB record that matches `id` == `requestedID` (string) and `Resource.version` == `Version` (integer)
+- Return to client `Resource.Id` as payload through `operations.NewRetrieveResourceOK().WithPayload(response)`
