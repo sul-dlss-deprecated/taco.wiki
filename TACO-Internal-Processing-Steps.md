@@ -81,7 +81,38 @@ WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE
 - Return to client the SDR Identifier (`Resource.identification.identifier` [string, DRUID]).
 
 # Deposit File
-
+- **Input:** `operations.DepositFileParams` (struct) > `Params`
+- **Request handling:** save `Params` data to variables: 
+    - Save `Params.Upload` (`runtime.File`) to `Binary` variable
+    - Save `Params.FilesetID` (string) to `FilesetID` variable
+    - Save `Params.MIMEType` value (string, MIME Type) to `FileMIMEType` variable
+    - Save (always) 'File' value (string) to 'ResourceType' variable
+    - Save `params.HTTPRequest.Header.["On-Behalf-Of"]` (string) to `Agent` variable
+    - If any of the above are empty or an unrecognized value, return data error to Client.
+- **Permissions check:**
+    - Pass `Agent`, `Resourcetype`, `Deposit`, `Context` (`FilesetID`) to Permissions Service via HTTP call
+        - If response from Permissions Service is `True`, proceed
+        - If response from Permissions Service is `False`, return a permissions error response to User (“You are not allowed etc.”)
+- **Build Minimal File (metadata) Resource:** 
+  - Save this to `Resource` (`map[string]interface{}`) instance
+- **Identifiers Minting:** Request a new ID(s) for `Resource` based on `Resourcetype`
+  - Generate a UUID (SDR Identifier) & Assert the UUID to `Resource` at `Identification.Identifier` (map, string) (requires casting)
+    - If UUID cannot be generated, error out / return a process cannot be completed at this time error to client.
+  - Generate a secondary UUID (TACO Internal Identifier) & Assert the UUID to `Resource` at `Id` (string)
+     - If UUID cannot be generated, error out / return a process cannot be completed at this time error to client.
+- **Persist File Binary:**
+  - Assert S3 URI on `Resource`
+- **System Data Munging:**
+  - Add Version information
+    - On `Resource`, assert `version` (top level field) == `1` (integer).
+    - On `Resource`, assert `currentVersion` (top level) == `True` (boolean).
+  - Add System Metadata
+    - On `Resource`, assert `depositor` (top level field, `Agent` object) using `Agent` value (open policy question here).
+- **Persist File Resource Metadata:**
+  - Write `Resource` (`map[string]interface{}`) to DynamoDB.
+- **Notify Processing Stream:**
+  - Send Message to Kinesis Router Stream with TACO Internal Identifier (`Resource.Id` [string, UUID]), `File`, & Action == `Deposit` (this may and probably will continue to evolve).
+- Return to client the SDR Identifier (`Resource.identification.identifier` [string, UUID]).
 
 # Update Resource
 
