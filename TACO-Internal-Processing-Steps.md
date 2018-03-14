@@ -248,8 +248,76 @@ WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE
           - Send Message to Kinesis Router Stream with TACO Internal Identifier (`ExistingResource.Id` [string, UUID]), `Resourcetype`, & Action == `OldVersion` (this may and probably will continue to evolve).
     - Return to client the SDR Identifier (`NewResource.identification.identifier` [string, DRUID], should not have changed).
 
-# Update File
-
+# Update File (WIP)
+- **Input:** `operations.DepositFileParams` (struct) > `Params`
+- **Request handling:** save `Params` data to variables:
+  - Save `Params.ID` (string) to `ResourceID` variable
+  - Save `Params.Upload` (`runtime.File`) to `Binary` variable
+  - Save `Params.Filename` (`runtime.Filename`) to `Filename` variable
+  - Save `Params.MIMEType` value (string, MIME Type) to `FileMIMEType` variable
+  - Save (always) `File` value (string) to `ResourceType` variable
+  - Save `params.HTTPRequest.Header.["On-Behalf-Of"]` (string) to `Agent` variable
+  - If any of the above are empty or an unrecognized value, return data error to Client.
+- **Query File [metadata] Resource (ID, Version) from Metadata Persistence Layer:**
+  - Query DynamoDB `resources` table for `id` == `ID` && `currentVersion` == `true`
+  - If no records are returned from Dynamo:
+    - Return a `Resource Not Found` error to client
+  - if a record is found from Dynamo:
+    - Save response `map[string]*dynamoAttribute` to `GenericResource` map (i.e. `map[string]interface{}`)
+    - Return `GenericResource` to `ExistingResource`
+  - Save DynamoDB response as `Resource`
+  - Overlay `Resource` with `Params.Filename`, `Params.MIMEType`
+  - Retrieve `Resource.structural.isContainedBy` and save to `FilesetID`.
+- **Permissions check:**
+    - Pass `Agent`, `Resourcetype`, `Update`, `Context` (`FilesetID`) to Permissions Service via HTTP call
+        - If response from Permissions Service is `True`, proceed
+        - If response from Permissions Service is `False`, return a permissions error response to User (“You are not allowed etc.”)        
+- **Identifiers Minting:** Request a new ID(s) for `Resource` based on `Resourcetype`
+  - Generate a UUID (SDR Identifier) & Assert UUID on `Resource` at `Identification.Identifier` (map, string)
+    - If UUID cannot be generated, error out / return a process cannot be completed at this time error to client.
+  - Generate a secondary UUID (TACO Internal Identifier) & Assert the UUID to `Resource` at `Id` (string)
+     - If UUID cannot be generated, error out / return a process cannot be completed at this time error to client.
+- **Persist New File Binary:**
+  - Save `Binary` to the persistence file store
+  - Assert the returned filestore address on `Resource` as `file-location`
+- **Validation Checks:** Based on `Resourcetype` value, map the `NewResource` to the appropriate validation call
+  - Run JSON Schema Validation on the `Resource` as encoded JSON string against its `maps/File.json`
+    - If invalid, return data error to API caller (e.g. “Missing %v”, field)
+    - If valid, proceed (below)
+  - Run any other type-dependent validation checks
+    - Check if `Resource` for a File has new or changed `Structural.ContainedBy` (array of string, UUID + version)
+      - If so, check that all parents (`ContainedBys`) have `@type` == `Fileset URI`
+      - If not, return structural data error (e.g. "You are creating a File without a container Fileset")
+      - If it hasn't changed from `ExistingResource`, proceed
+- **System Data Munging:**
+  - Handle Version changes (new binary File always triggers a version uptick)
+      - **Create new DynamoDB record with merged `Resource`:**
+        - **Identifier Minting:** Request a new TACO Internal ID for merged `Resource`
+          - Generate a secondary UUID (TACO Internal Identifier) & overwrite the UUID to `Resource` at `Id` (string)
+             - If UUID cannot be generated, error out / return a process cannot be completed at this time error to client.
+        - **Update Version Metadata on `Resource`:**
+          - On merged `Resource`, assert `version` (top level field) == `NewResource.version` + 1 (integer).
+          - On merged `Resource`, assert `currentVersion` (top level) == `True` (boolean).
+          - On merged `Resource`, assert `precedingVersion` (top level) == `OldResource.id` (string, UUID).
+        - **Add System Metadata:**
+          - On merged `Resource`, assert `Administrative.remediatedBy` (`Agent` object) using `Agent` value.
+        - **Persist Resource Metadata:**
+          - Write merged `Resource` (`map[string]interface{}`) to DynamoDB.
+        - **Notify Processing Stream:**
+          - Send Message to Kinesis Router Stream with TACO Internal Identifier (`Resource.Id` [string, UUID]), `Resourcetype`, & Action == `NewVersion` (this may and probably will continue to evolve).
+      - **Update exsting DynamoDB record for `ExistingResource`:**
+        - **Update Version Metadata on `NewResource`:**
+          - On `ExistingResource`, assert `currentVersion` (top level) == `False` (boolean).
+          - On `ExistingResource`, assert `followingVersion` (top level) == merged `NewResource.id` (string, UUID).
+        - **Update System Metadata:**
+          - On `ExistingResource`, assert `Administrative.remediatedBy` (`Agent` object) using `Agent` value.
+          - On `ExistingResource`, assert `Access.access`, `Access.download` == `Dark` (need to confirm).
+          - On `ExistingResource`, assert Permissions to admin only editing (need to confirm).
+        - **Persist Resource Metadata:**
+          - Write updated `ExistingResource` (`map[string]interface{}`) to DynamoDB.
+        - **Notify Processing Stream:**
+          - Send Message to Kinesis Router Stream with TACO Internal Identifier (`ExistingResource.Id` [string, UUID]), `Resourcetype`, & Action == `OldVersion` (this may and probably will continue to evolve).
+    - Return to client the SDR Identifier (`NewResource.identification.identifier` [string, DRUID], should not have changed).
 
 # Delete Resource
 - **Input:** `operations.RetrieveResourceParams` (struct) > `Params`
