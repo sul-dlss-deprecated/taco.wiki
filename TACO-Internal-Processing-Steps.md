@@ -1,16 +1,14 @@
-# Questions Answered by this Documentation
+_Nota bene: The higher level expected processing that guides this analysis is that we are Object-focused (i.e. a client would provide low-level calls to TACO API via processing the Object first, then the File or Collection)._
 
 Taken from the original work in the [Prototype Processing Framework](https://github.com/sul-dlss-labs/taco/wiki/Prototype-Processing-Framework#taco-processing-steps-to-become-directed-acyclic-graphs).
 
-WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE CAN EDIT
+# Questions Answered by this Documentation
 
 1. Clarify what processing steps happen when + where within TACO Code
-    1. What data serialization is required for each step: Recommendation is to use `map[string]interface{}`.
-    2. What other code (using the packages framing) is recommended for each step.
-    3. What other data specs are required for each step
-    4. Start with our Handlers for this
-2. Clarify what data serialization gets passed through TACO Code
-3. Can we separate out Swagger (+ generated code), MAPs, Example updates to make PRs / shifts smaller
+    1. What other code (using the TACO codebase packages framing) is recommended for each step.
+    2. What other data specs are required for each step.
+2. What data serialization is required for each step: Recommendation is to use `map[string]interface{}`.
+3. Can we separate out Swagger (+ generated code), MAPs, Example updates to make PRs / shifts smaller.
 
 —————————————————
 
@@ -80,6 +78,8 @@ WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE
   - Send Message to Kinesis Router Stream with TACO Internal Identifier (`Resource.Id` [string, UUID]), `Resourcetype`, & Action == `Deposit` (this may and probably will continue to evolve).
 - Return to client the SDR Identifier (`Resource.identification.identifier` [string, DRUID]).
 
+—————————————————
+
 # Deposit File
 - **Input:** `operations.DepositFileParams` (struct) > `Params`
 - **Request handling:** save `Params` data to variables:
@@ -125,6 +125,9 @@ WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE
   - Send Message to Kinesis Router Stream with TACO Internal Identifier (`Resource.Id` [string, UUID]), `File`, & Action == `Deposit` (this may and probably will continue to evolve).
 - Return to client the SDR Identifier (`Resource.identification.identifier` [string, UUID]).
 
+
+—————————————————
+
 # Retrieve Resource
 - **Input:** `operations.RetrieveResourceParams` (struct) > `Params`
 - **Request handling:** save `Params` data to variables:
@@ -153,6 +156,9 @@ WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE
         - If response from Permissions Service is `False`, return a permissions error response to User (“You are not allowed etc.”)
 - Save `Resource` (`map[string]interface{}`) as instance of `models.GenericResource`
 - Return to client `Resource` as payload through `operations.NewRetrieveResourceOK().WithPayload(response)`
+
+
+—————————————————
 
 # Update Resource
 - **Input:** `operations.DepositResourceParams` (struct) > `Params`
@@ -234,7 +240,7 @@ WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE
           - Write merged `NewResource` (`map[string]interface{}`) to DynamoDB.
         - **Notify Processing Stream:**
           - Send Message to Kinesis Router Stream with TACO Internal Identifier (`NewResource.Id` [string, UUID]), `Resourcetype`, & Action == `NewVersion` (this may and probably will continue to evolve).
-      - **Update exsting DynamoDB record for `ExistingResource`:**
+      - **Update existing DynamoDB record for `ExistingResource`:**
         - **Update Version Metadata on `NewResource`:**
           - On `ExistingResource`, assert `currentVersion` (top level) == `False` (boolean).
           - On `ExistingResource`, assert `followingVersion` (top level) == merged `NewResource.id` (string, UUID).
@@ -247,6 +253,10 @@ WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE
         - **Notify Processing Stream:**
           - Send Message to Kinesis Router Stream with TACO Internal Identifier (`ExistingResource.Id` [string, UUID]), `Resourcetype`, & Action == `OldVersion` (this may and probably will continue to evolve).
     - Return to client the SDR Identifier (`NewResource.identification.identifier` [string, DRUID], should not have changed).
+
+
+—————————————————
+
 
 # Update File (WIP)
 - **Input:** `operations.DepositFileParams` (struct) > `Params`
@@ -319,6 +329,8 @@ WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE
           - Send Message to Kinesis Router Stream with TACO Internal Identifier (`ExistingResource.Id` [string, UUID]), `Resourcetype`, & Action == `OldVersion` (this may and probably will continue to evolve).
     - Return to client the SDR Identifier (`NewResource.identification.identifier` [string, DRUID], should not have changed).
 
+—————————————————
+
 # Delete Resource
 - **Input:** `operations.RetrieveResourceParams` (struct) > `Params`
 - **Request handling:** save `Params` data to variables:
@@ -351,4 +363,6 @@ WORK IN PROGRESS NOT VALID NOT IMPLEMENTED JUST IDEAS IN A SPACE MULTIPLE PEOPLE
   - If `ResourceType` == `File`:
     - Delete the S3 file at `Resource.location` (string, IRI).
     - Delete that DynamoDB record that matches `id` == `requestedID` (string) and `Resource.version` == `Version` (integer)
+- **Notify Processing Stream:**
+  - Send Message to Kinesis Router Stream with TACO Internal Identifier (`Resource.Id` [string, UUID]), `Resourcetype`, & Action == `Delete` (this may and probably will continue to evolve).
 - Return to client `Resource.Id` as payload through `operations.NewRetrieveResourceOK().WithPayload(response)`

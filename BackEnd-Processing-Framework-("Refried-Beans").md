@@ -1,6 +1,148 @@
-# TACO Prototype Processing Framework
+# Refritos: Event-Driven Processing Framework
 
-## TACO Processing Framework (based on steps below)
+## TACO to Refritos Data Records (Event Messages)
+
+TACO sends an event message (or data record) to our primary kinesis router stream, consisting of `TACO Identifier`, `Action`, `Resource Type`.
+
+* `TACO Identifier` is the UUID string stored at `Resource.Id` (or in some processing steps, `NewResource.Id`, `ExistingResource.Id`)
+* `Resource Type` is the Type string derived from `Resource.@type` (i.e. `Collection`, `DRO`, `Fileset`, `File`)
+* `Action` is the Processing Request Action string selected from `Deposit`, `Update`, `NewVersion`, `OldVersion`, `Delete`.
+
+Timestamp of date sent / received should be assigned by each stream. Logging also should occur of each stream / event record.
+
+Other data will be added to the event messages as the Status Endpoint and Provenance Service are built out.
+
+## [Error Recovery Framework](#error-recovery-framework)
+
+In the possible situation where a record is created in TACO but the messaging endpoint is unavailable:
+
+1. Leave record in dynamodb with provided data as is
+1. Log error of connection to kinesis
+1. Error handling framework
+  1. Retries sending unprocessed records to processing
+  1. Ensure provenance / resource state is clear to know that the resource as received but not processed (a simple life-cycle state in MAP)
+
+## Router / Filter Stream (Kinesis Analytics?)
+
+*This may be removed at a later stage.*
+
+Based on the `Resource Type` & `Action` in the received :
+- take the event message,
+- pull any other needed data (from DynamoDb or S3),
+- assert / inject that additional data into the event message,
+- send to the next appropriate stream.
+
+`Resource Type`: `Collection`
+`Resource Type`: `DRO`
+`Resource Type`: `Fileset`
+`Resource Type`: `File`
+
+`Action`: `Deposit`
+`Action`: `Update`
+`Action`: `NewVersion`
+`Action`: `OldVersion`
+`Action`: `Delete`
+
+## `Resource Type`: `Collection` && `Action`: `Deposit`
+
+1. Add any auto-generated descriptive metadata.
+  1. If `CatIds.CatId` == `bib{1234567}`, `CatIds.CatSource` == `Symphony`, `CatIds.Schema` == `MARC/XML` & `CatIds.Derive` == `True`, retrieve MARC/XML from Symphony, transform to SDR3 MAP, and overlay that metadata on the record in DynamoDB.
+2. Multiple Paths:
+  1. Publish the resource if `Access.Access` == `True`.
+     1. Transform metadata to Public XML (i.e. PURL/XML form).
+     1. Store that PURL/XML in Derivative S3 (PURL?).
+     1. Assert / inject field in DynamoDB record `Administrative.isDescribedBy` == S3 URI (or other filesystem pointer).
+     1. Message Access (via Purl-Fetcher) of new record.
+  1. Preserve the resource if `Administrative.preserve` == `True`.
+     1. Transform metadata to MOAB.
+     1. Persist MOAB to S3 / Preservation pick-up spot.
+     1. Notify Preservation.
+
+## `Resource Type`: `DRO` && `Action`: `Deposit`
+
+1. Add any auto-generated descriptive metadata.
+ 1. If `CatIds.CatId` == `bib{1234567}`, `CatIds.CatSource` == `Symphony`, `CatIds.Schema` == `MARC/XML` & `CatIds.Derive` == `True`, retrieve MARC/XML from Symphony, transform to SDR3 MAP, and overlay that metadata on the record in DynamoDB.
+2. Multiple Paths:
+  1. Publish the resource if `Access.Access` == `True`.
+    1. Transform metadata to Public XML (i.e. PURL/XML form).
+    1. Store that PURL/XML in Derivative S3 (PURL?).
+    1. Assert / inject field in DynamoDB record `Administrative.isDescribedBy` == S3 URI (or other filesystem pointer).
+    1. Message Access (via Purl-Fetcher) of new record.
+  1. Preserve the resource if `Administrative.preserve` == `True`.
+    1. Transform metadata to MOAB.
+    1. Persist MOAB to S3 / Preservation pick-up spot.
+    1. Kick off job to merge any contained Filesets or Objects into generated MOAB.
+
+## `Resource Type`: `Fileset` && `Action`: `Deposit`
+
+2. Multiple Paths:
+  1. Publish the resource if `Access.Access` == `True`.
+    1. Transform metadata to Public XML (i.e. PURL/XML form).
+    1. Store that PURL/XML in Derivative S3 (PURL?).
+    1. Assert / inject field in DynamoDB record `Administrative.isDescribedBy` == S3 URI (or other filesystem pointer).
+    1. Merge into parent Object's PURL/XML (if exists).
+    1. Message Access (via Purl-Fetcher) of new record.
+  1. Preserve the resource if `Administrative.preserve` == `True`.
+    1. Transform metadata to MOAB.
+    1. Merge into parent Object's MOAB (if exists).
+    1. Persist MOAB to S3 / Preservation pick-up spot.
+
+## `Resource Type`: `File` && `Action`: `Deposit`
+
+1. Add any auto-generated technical metadata.
+   1. JHove Technical Metadata Generation
+   1. Exif generation of technical metadata
+   1. Assert provided technical metadata.
+1. File-type specific binary processing and advanced validation. (TBD)
+2. Multiple Paths:
+  1. Publish the resource if `Access.Access` == `True`.
+    1. If access permits, shelve the resource / release the object’s file to Stacks.
+    1. Transform File metadata to Public XML (i.e. PURL/XML form).
+    1. Store that PURL/XML in Derivative S3 (PURL?).
+    1. Assert / inject field in DynamoDB record `Administrative.isDescribedBy` == S3 URI (or other filesystem pointer).
+    1. Merge into parent Fileset's PURL/XML (if exists).
+    1. Message Access (via Purl-Fetcher) of new record.
+  1. Preserve the resource if `Administrative.preserve` == `True`.
+    1. Transform metadata to MOAB.
+    1. Merge into parent Fileset's MOAB (if exists).
+    1. Persist MOAB to S3 / Preservation pick-up spot.
+
+
+## `Resource Type`: `Collection` && `Action`: `Update`
+
+1. Add any auto-generated descriptive metadata.
+  1. If `CatIds.CatId` == `bib{1234567}`, `CatIds.CatSource` == `Symphony`, `CatIds.Schema` == `MARC/XML` & `CatIds.Derive` == `True`, retrieve MARC/XML from Symphony, transform to SDR3 MAP, and overlay that metadata on the record in DynamoDB.
+1. Publish the resource if `Access.Access` == `True`.
+   1. Transform metadata to Public XML (i.e. PURL/XML form).
+   1. Over the existing PURL/XML in Derivative S3 (PURL?).
+   1. Assert / inject field in DynamoDB record `Administrative.isDescribedBy` == S3 URI (or other filesystem pointer).
+   1. Message Access (via Purl-Fetcher) of new record.
+
+## `Resource Type`: `Object` && `Action`: `Update`
+
+1. Add any auto-generated descriptive metadata.
+ 1. If `CatIds.CatId` == `bib{1234567}`, `CatIds.CatSource` == `Symphony`, `CatIds.Schema` == `MARC/XML` & `CatIds.Derive` == `True`, retrieve MARC/XML from Symphony, transform to SDR3 MAP, and overlay that metadata on the record in DynamoDB.
+1. Publish the resource if `Access.Access` == `True`.
+  1. Transform metadata to Public XML (i.e. PURL/XML form).
+  1. Over the existing PURL/XML in Derivative S3 (PURL?).
+  1. Assert / inject field in DynamoDB record `Administrative.isDescribedBy` == S3 URI (or other filesystem pointer).
+  1. Message Access (via Purl-Fetcher) of new record.
+
+## `Resource Type`: `Fileset` && `Action`: `Update`
+
+1. Add any auto-generated descriptive metadata.
+  1. If `CatIds.CatId` == `bib{1234567}`, `CatIds.CatSource` == `Symphony`, `CatIds.Schema` == `MARC/XML` & `CatIds.Derive` == `True`, retrieve MARC/XML from Symphony, transform to SDR3 MAP, and overlay that metadata on the record in DynamoDB.
+1. Publish the resource if `Access.Access` == `True`.
+   1. Transform metadata to Public XML (i.e. PURL/XML form).
+   1. Over the existing PURL/XML in Derivative S3 (PURL?).
+   1. Assert / inject field in DynamoDB record `Administrative.isDescribedBy` == S3 URI (or other filesystem pointer).
+   1. Message Access (via Purl-Fetcher) of new record.
+
+
+
+—————————————————
+
+## Kinesis Scratch Space
 
 ### Kinesis routers:
 * **object router kinesis app**
@@ -34,147 +176,8 @@
    * retrieve record
    * update record in dynamodb
 
-_Nota bene: The higher level expected processing that guides this analysis is that we are Object-focused (i.e. a client would provide low-level calls to TACO API via processing the Object first, then the File or Collection)._
 
-## TACO Processing Steps (to become Directed-Acyclic Graphs)
-
-### POST /resource with payload = JSON-LD adherent to MAP except for `id` field
-
-1. Well formed JSON? (syntactic only)
-2. Permissions check? (call to Permissions service, to be stubbed out)
-3. Check ("validate") that required fields for processing present:
-   1. validate  @context
-   1. validate @type is one of known type URIs
-   1. label (string)
-   1. access (string): [‘world’, ‘stanford’, ‘location-based’, ‘citation-only’, ‘dark’]
-   1. publish (boolean)
-   1. preserve (boolean)
-   1. deduplication of resources: validate sourceid is unique within TACO if provided
-   1. type-specific: 
-      1. file, filename, filepath, download, shelve, parent Object
-      1. check structural metadata dependent on type.
-4. If a Collection or Object: give the resource a DRUID (call out to Identifier service).
-5. If a File: give the resource a UUID or give the resource an Object-derived DRUID-based identifier
-5. Persist the provided collection metadata with that DRUID.
-6. Return the DRUID or identifier to the Client / User who made the request.
-7. Message to TACO Processing for asynchronous resource processing:
-
-### Processing Layer Steps for a POST Collection (@type=URI/Collection):
-
-1. Add any auto-generated descriptive metadata.
-   1. Mapping from Symphony or ArchivesSpace to Collections descriptive metadata.
-1. Add any auto-generated rights metadata.
-1. Add any other generated metadata
-   1. Transform metadata to Public XML.
-1. Version (apply version 1 as this is a new Collection create request).
-1. Generate provenance (call to Provenance service)
-1. Publish the resource if access permits.
-   1. Release the collection’s metadata to PURL
-1. Preserve the resource.
-1. Persist the update Collection metadata with that DRUID.
-
-### Processing Layer Steps for a POST Digital Repository Object (@type=URI/Object):
-
-1. Add any auto-generated descriptive metadata.
-   1. Mapping from Symphony or ArchivesSpace to Collections descriptive metadata.
-1. Add any auto-generated rights metadata.
-1. Add any other generated metadata
-   1. Transform metadata to Public XML
-1. Version (apply version 1 as this is a new Object create request).
-1. Generate provenance (call to Provenance service)
-1. Publish the resource if access permits.
-   1. Release the Object's Public XML representation to PURL
-1. Preserve the resource.
-1. Persist the updated Object metadata with that DRUID.
-
-### Processing Layer Steps for a POST File (@type=URI/File):
-
-1. Add any auto-generated technical metadata.
-   1. JHove Technical Metadata Generation
-   1. Exif generation of technical metadata
-   1. Assert provided technical metadata.
-1. File-type specific binary processing and advanced validation.
-1. Add any auto-generated rights metadata.
-1. Add any other generated metadata
-   1. Version (apply version 1).
-   1. Provenance.
-   1. If publish permits, update parent object's metadata with File information & re-release that to PURL.
-1. Publish the resource if access permits.
-   1. If access permits, shelve the resource / release the object’s file to Stacks.
-1. Preserve the File (within object context?).
-1. Persist the updated File resource with that DRUID.
-
-### PATCH /resource/{id} with payload = JSON-LD adherent to MAP
-
-1. Well formed JSON? (syntactic only)
-2. Permissions check? (call to Permissions service, to be stubbed out)
-3. Check ("validate") that required fields for processing present:
-   1. validate  @context
-   1. validate @type is URI for type we can handle
-   1. @id
-   1. label (string)
-   1. access (string): [‘world’, ‘stanford’, ‘location-based’, ‘citation-only’, ‘dark’]
-   1. preserve (boolean)
-   1. publish (boolean)
-   1. Check structural metadata (can only contain Objects, if children provided).
-   1. Deduplication of resources: Validate sourceid is unique within TACO if provided
-4. Retrieve the existing resource metadata from DynamoDB.
-5. Merge that existing metadata with provided new metadata from DynamoDB (including overwrites).
-5. Persist the updated resource metadata with that DRUID.
-6. Return the DRUID to the Client / User who made the request.
-7. Message to TACO Processing for asynchronous resource processing:
-
-### Processing Layer Steps for a PATCH Collection (@type=URI/Collection):
-
-   1. Add any auto-generated descriptive metadata.
-      1. Mapping from Symphony or ArchivesSpace to Collections descriptive metadata.
-      1. Flag for do no re-generate?
-   1. Add any auto-generated rights metadata.
-   1. Add any other generated metadata
-      1. updated PURL/XML
-   1. Version
-      1. Add version metadata (if indicated it is a new, user-defined version).
-      1. If new version, kick off removal of previous version from TACO only except for “stub management” object of previous version.
-   1. Generate provenance (call to Provenance service)
-   1. Publish the resource if access permits.
-      1. Release the collection’s metadata to PURL
-      1. Transform metadata to Public XML (do above)?
-   1. Preserve the resource.
-   1. Persist the update Collection metadata with that DRUID.
-
-### Processing Layer Steps for a PATCH Digital Repository Object (@type=URI/Object):
-
-   1. Check structural metadata (can only contain Objects or Files, if children provided).
-   1. Add any auto-generated descriptive metadata.
-      1. Mapping from Symphony or ArchivesSpace to Collections descriptive metadata.
-      1. Type-specific metadata processing and advanced validation.
-      1. Regeneration question here
-   1. Add any other generated metadata
-      1. Provenance
-      1. Version.
-         1. Add version metadata if new user-defined version.
-         1. Kick off removal of previous version from TACO only except for “stub management” object of previous version
-   1. Publish, Update or Remove the updated resource if access permits / changes.
-      1. Transform metadata to Public XML (do above)
-      1. Release (or remove) the object’s metadata to PURL
-   1. Preserve the updated resource.
-   1. Persist the updated object with that DRUID.
-
-### Processing Layer Steps for a PATCH File (@type=URI/File):
-Being written up.
-
-### POST /file with payload = file binary:
-Being written up.
-
-## [Error Recovery Framework](#error-recovery-framework)
-
-In the possible situation where a record is created in TACO but the messaging endpoint is unavailable:
-
-1. Leave record in dynamodb with provided data as is
-1. Log error of connection to kinesis
-1. Error handling framework
-  1. Retries sending unprocessed records to processing
-  1. Ensure provenance / resource state is clear to know that the resource as received but not processed (a simple life-cycle state in MAP)
+—————————————————
 
 ## Current Robots + Workflows Steps
 
@@ -217,7 +220,7 @@ Reviewed for first pass of mapping required processing steps to our TACO Process
          1. Shelve?
    1. If image, adds image info (height + width) metadata
    1. Otherwise, just ensures type in metadata is ‘File’
-1. Accessioning-initiate (method) (Initiate workspace and start common accessioning) 
+1. Accessioning-initiate (method) (Initiate workspace and start common accessioning)
    1. Creates druid-compliant workspace via dor-services
    1. Posts resource to that workspace via POST to dor-services
    1. kicks off accessioning / accessionWF via dor-workflow-services
@@ -227,16 +230,16 @@ Reviewed for first pass of mapping required processing steps to our TACO Process
    1. Just starts common accessioning / accession workflow
 1. Descriptive-metadata (method) (default XML) (Descriptive Metadata)
    1. Check that newer descriptive metadata data stream doesn’t exist
-   1. Builds a descriptive metadata datastream in Fedora based on a file in the local workspace 
+   1. Builds a descriptive metadata datastream in Fedora based on a file in the local workspace
 1. Rights-metadata (method) (default XML) (Rights Metadata)
    1. Check that newer descriptive metadata data stream doesn’t exist
-   1. Builds a rights metadata datastream in Fedora based on a file in the local workspace 
+   1. Builds a rights metadata datastream in Fedora based on a file in the local workspace
 1. content-metadata (method) (default XML) (Content Metadata)
    1. Check that newer descriptive metadata data stream doesn’t exist
-   1. Builds a content metadata datastream in Fedora based on a file in the local workspace 
+   1. Builds a content metadata datastream in Fedora based on a file in the local workspace
 1. technical-metadata (method) (Technical Metadata)
    1. Check that newer descriptive metadata data stream doesn’t exist
-   1. Builds a technical metadata datastream in Fedora based on a file in the local workspace 
+   1. Builds a technical metadata datastream in Fedora based on a file in the local workspace
 1. shelve (method) (Shelve content in Digital Stacks)
    1. Determine if Files have changed between the object save and what is in persistence
    1. Determine the location of the Files in persistence
@@ -437,7 +440,6 @@ releaseWF
 * migration-start
 * migration-transfer
 
-
 **googleScannedBookWF**
 * register-object
 * descriptive-metadata
@@ -449,15 +451,3 @@ releaseWF
 * shelve
 * cleanup
 * sdr-ingest-archive
-
-## Airflow Pattern(s)
-
-
-## Confluent Pattern(s)
-* Brokers: Kafka brokers that form the messaging, data persistency and storage tier of Apache Kafka
-* Client APIs:
-* Producer API: Java Client that allows an application to publish a stream records to one or more Kafka topics.
-* Consumer API: Java Client that allows an application to subscribe to one or more topics and process the stream of records produced to them.
-* Streams API: Allows an application to act as a stream processor, consuming an input stream from one or more topics and producing an output stream to one or more output topics, effectively transforming the input streams to output streams. It has a very low barrier to entry, easy operationalization, and a high-level DSL for writing stream processing applications. As such it is the most convenient yet scalable option to process and analyze data that is backed by Kafka.
-* Connect API: A component to stream data between Kafka and other data systems in a scalable and reliable way. It makes it simple to configure connectors to move data into and out of Kafka. Kafka Connect can ingest entire databases or collect metrics from all your application servers into Kafka topics, making the data available for stream processing. Connectors can also deliver data from Kafka topics into secondary indexes like Elasticsearch or into batch systems such as Hadoop for offline analysis.
-
