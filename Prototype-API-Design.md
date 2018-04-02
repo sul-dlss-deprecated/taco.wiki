@@ -1,5 +1,7 @@
 # TACO Prototype API & Codebase Design
 
+**THIS IS ACTIVELY BEING REDESIGNED AND SHOULD NOT BE CONSIDERED VALID**
+
 ## Initial API & Design Approaches from SDR3 Design Group, Phase 1
 
 Our initial, proposed high-level TACO / Management API specification, coming from the SDR3 Design Working Group: https://docs.google.com/document/d/1er1VfoDT2opdfk3CU0NnJdi87lXzqM-qkKwYYH8QPJE/edit#heading=h.ncvo3g4es9to
