@@ -1,5 +1,7 @@
 # Refritos: Event-Driven Processing Framework
 
+**THIS IS ACTIVELY BEING REDESIGNED AND SHOULD NOT BE CONSIDERED VALID**
+
 ## TACO to Refritos Data Records (Event Messages)
 
 TACO sends an event message (or data record) to our primary kinesis router stream, consisting of `TACO Identifier`, `Action`, `Resource Type`.
