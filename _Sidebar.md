@@ -1,7 +1,7 @@
-## TACO Documentation
+## TACO Docs
 
 1. [TACO Wiki Homepage](https://github.com/sul-dlss-labs/taco/wiki)
-1. ["Refritos" (BackEnd Processing) Framework](https://github.com/sul-dlss-labs/taco/wiki)
+1. ["Refritos" (Asynchronous Processing) Framework](https://github.com/sul-dlss-labs/taco/wiki)
 1. [TACO & SDR3 Identifier schema](https://github.com/sul-dlss-labs/taco/wiki)
 1. [TACO API & Service Design](https://github.com/sul-dlss-labs/taco/wiki)
 1. [TACO Data Modeling & MAPs](https://github.com/sul-dlss-labs/taco/wiki)
