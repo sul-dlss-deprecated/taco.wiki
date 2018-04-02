@@ -11,6 +11,6 @@
 * [Data Modeling & MAPs](https://github.com/sul-dlss-labs/taco/wiki/TACO-Data-Modeling-&-MAPs)
 
 #### Selection
-* [TACO Language & Framework Selection](https://github.com/sul-dlss-labs/taco/wiki/TACO-Language-&-Framework-Selection)
-* [TACO Persistence Layers Selection](https://github.com/sul-dlss-labs/taco/wiki/TACO-Persistence-Layer-Selection)
-* [TACO Technology Selection](https://github.com/sul-dlss-labs/taco/wiki/TACO-Technology-Selection-Info-Page)
+* [Language & Framework Selection](https://github.com/sul-dlss-labs/taco/wiki/TACO-Language-&-Framework-Selection)
+* [Persistence Layers Selection](https://github.com/sul-dlss-labs/taco/wiki/TACO-Persistence-Layer-Selection)
+* [Technology Selection](https://github.com/sul-dlss-labs/taco/wiki/TACO-Technology-Selection-Info-Page)
