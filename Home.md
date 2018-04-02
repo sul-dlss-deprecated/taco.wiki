@@ -2,7 +2,7 @@
 
 ## About SDR3 & TACO
 
-The **SDR3 Management API and Persistence Skeleton, aka TACO**, is foundational and extensible work for the evolution of our current digital object repository. It is the basis for new & existing components, addressing core problematic technology (namely, Fedora 3) while serving user requirements for flexible and consistent ingest and data models. 
+The **SDR3 Management API and Persistence Skeleton, aka TACO**, is foundational and extensible work for the evolution of our current digital object repository. It is the basis for new & existing components, addressing core problematic technology (namely, Fedora 3) while serving user requirements for flexible and consistent ingest and data models.
 
 The DLSS TACO Prototype is a core part of our SDR3 Evolution plan. You can read more about the SDR3 Evolution plan on it's [DLSS Consul Page](https://consul.stanford.edu/pages/viewpage.action?pageId=157484678). We would particularly point you to our [SDR3 Evolution Roadmap](https://docs.google.com/document/d/1Cck8M9GGVHJ-F7_5X3O-k0U3WH6LMN-ZQg41hBmblYs/edit) for understanding the context on this TACO Prototype work.
 
@@ -21,15 +21,9 @@ Perform skeletal resource processing for repository needs (i.e. workflows). | Te
 
 ### TACO Prototype Technology Evaluation & Selection
 
-_See detailed information on prototype technology evaluation & selection here; and the derived slidedeck on our prototype technology evaluation & selections here._
+_See a detailed slidedeck with information on TACO prototype technology evaluation & selection [here](https://docs.google.com/presentation/d/1qMPmtJu7g1rryVZzRLrco8Gue8W07rPUF7s-JOs3ZLo/edit?usp=sharing)._
 
-We are documenting where we've started evaluation of both the TACO Design (coming from SDR3 Design Group) and feasibility of new technologies for the requirements outlined in this prototype:
-
-- [Language and Framework for TACO Prototype Only](/sul-dlss-labs/taco/wiki/Prototype-Language-&-Framework-Selection)
-- [Persistence Layer](/sul-dlss-labs/taco/wiki/Prototype-Persistence-Layer-Selection)
-- [Processing Framework](/sul-dlss-labs/taco/wiki/Prototype-Processing-Framework)
-- [Cloud-first but Cloud-neutral Work](/sul-dlss-labs/taco/wiki/Prototype-Cloud-Work)
-- [API, System, & Codebase Designs](/sul-dlss-labs/taco/wiki/Prototype-API-Design)
+We are documenting where we've started evaluation of both the TACO Design (coming from SDR3 Design Group) and feasibility of new technologies for the requirements outlined in this prototype. Use the sidebar for links to our documentation.
 
 ## Other Workcycle Documentation
 

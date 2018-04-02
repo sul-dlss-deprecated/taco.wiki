@@ -14,3 +14,5 @@
 * [Language & Framework Selection](https://github.com/sul-dlss-labs/taco/wiki/TACO-Language-&-Framework-Selection)
 * [Persistence Layers Selection](https://github.com/sul-dlss-labs/taco/wiki/TACO-Persistence-Layer-Selection)
 * [Technology Selection](https://github.com/sul-dlss-labs/taco/wiki/TACO-Technology-Selection-Info-Page)
+* [AWS & Deployment Selections](https://github.com/sul-dlss-labs/taco/wiki/AWS-&-Deployment-Selections)
+* [Cloud to Local Degradation Plans](https://github.com/sul-dlss-labs/taco/wiki/Cloud-to-Local-Degradation)

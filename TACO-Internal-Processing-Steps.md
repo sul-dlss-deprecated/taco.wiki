@@ -1,5 +1,7 @@
 _Nota bene: The higher level expected processing that guides this analysis is that we are Object-focused (i.e. a client would provide low-level calls to TACO API via processing the Object first, then the File or Collection)._
 
+**THIS IS ACTIVELY BEING REDESIGNED AND SHOULD NOT BE CONSIDERED VALID**
+
 Taken from the original work in the [Prototype Processing Framework](https://github.com/sul-dlss-labs/taco/wiki/Prototype-Processing-Framework#taco-processing-steps-to-become-directed-acyclic-graphs).
 
 # Questions Answered by this Documentation

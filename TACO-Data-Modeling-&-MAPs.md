@@ -1,6 +1,6 @@
 Generated from the [design work done by the Phase 1 Team](https://docs.google.com/document/d/1er1VfoDT2opdfk3CU0NnJdi87lXzqM-qkKwYYH8QPJE/edit#heading=h.2rdnfcyw58k4).
 
-This page is a Work in Progress, being iteratively updated as TACO refines our requirements and models.
+**THIS IS ACTIVELY BEING REDESIGNED AND SHOULD NOT BE CONSIDERED VALID**
 
 ## Table of Contents
 * SDR3 Data Model Overview
@@ -44,14 +44,14 @@ Broken out according to resource type (Collection, Object, Fileset, File).
 *Definition:*  Domain-defined abstraction of a “work”. Digital Repository Objects’ abstraction is describable for our domain’s purposes, i.e. for management needs within our system. Maps to PCDM:Object. [More information on SDR3 Digital Repository Objects](https://docs.google.com/document/d/1lGmz-Qllyp1nS4vt-rG612efRT7ji1iUL80Xygju3Us/edit#heading=h.2yto5q3u9di8).
 
 *Structural Expectations*:
-- Can contain zero or more FileSets(s). 
-- Can have zero or more component (member) Digital Repository Objects. 
+- Can contain zero or more FileSets(s).
+- Can have zero or more component (member) Digital Repository Objects.
 - Can have ordered members (component DROs) but it is optional.
 - Can not contain Files or Collections.
 
 *Scope of the abstraction for an DRO within our domain:*
-- Delineates a discoverable entity; 
-- Delineates a unit of ownership; 
+- Delineates a discoverable entity;
+- Delineates a unit of ownership;
 - Delineates a unit of preservation;
 - Delineates (along with Digital Repository Collections) a unit of what our domain versions.
 
@@ -88,8 +88,8 @@ Broken out according to resource type (Collection, Object, Fileset, File).
 - Allows Multiple Membership (i.e. a Digital Repository Object can belong to multiple collections).
 
 *Scope of the abstraction for an DRC within our domain:*
-- Delineates a discoverable entity; 
-- Delineates a unit of ownership; 
+- Delineates a discoverable entity;
+- Delineates a unit of ownership;
 - Delineates a unit of preservation;
 - Delineates (along with Digital Repository Collections) a unit of what our domain versions.
 
@@ -137,9 +137,9 @@ Broken out according to resource type (Collection, Object, Fileset, File).
 - File metadata resource within TACO delineates describing 1 & only 1 binary within TACO.
 - TACO is binary & asset type neutral;
 - Stores or points to fuller technical metadata having been generated;
-- Delineates a unit of downloading; 
+- Delineates a unit of downloading;
 - Can be “deliverable”, but not required;
-- Delineates a unit of ownership; 
+- Delineates a unit of ownership;
 - Delineates a unit of preservation;
 - Delineates a unit of what our domain versions.
 
@@ -166,6 +166,6 @@ Broken out according to resource type (Collection, Object, Fileset, File).
 - See our [File Grouping MAP CSV](https://docs.google.com/spreadsheets/d/1Y8QBMxCnE92JRKTVvbeNy8PHVFJygqgDQpkVvzP6AhA/edit#gid=1532890312)
 
 ## Operational Annotations
-Flexible metadata annotations for emerging or not formalized within our domain administrative functions. Can be applied to any Domain resource. 
+Flexible metadata annotations for emerging or not formalized within our domain administrative functions. Can be applied to any Domain resource.
 
 Reuse the Web Annotation Model.
