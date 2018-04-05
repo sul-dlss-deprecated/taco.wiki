@@ -9,6 +9,7 @@
 * ["Refritos" Asynchronous Processing Framework](https://github.com/sul-dlss-labs/taco/wiki/%22Refritos%22-Asynchronous-Processing-Framework)
 * [Identifier schema](https://github.com/sul-dlss-labs/taco/wiki/TACO-&-SDR3-Identifier-schema)
 * [Data Modeling & MAPs](https://github.com/sul-dlss-labs/taco/wiki/TACO-Data-Modeling-&-MAPs)
+* [Auth & Permissions](https://github.com/sul-dlss-labs/taco/wiki/TACO-Authorization-&-Permissions)
 
 #### Selection
 * [Language & Framework Selection](https://github.com/sul-dlss-labs/taco/wiki/TACO-Language-&-Framework-Selection)
