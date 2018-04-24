@@ -1,5 +1,7 @@
 A single place for information shared on the TACO Technology Selection Review Committee. This is taken from the existing work in this wiki as well as in our working Google Drive documents, available at https://bit.yl/DLSSgdrive.
 
+See our post-work cycle technology selections review notes here: https://github.com/sul-dlss-labs/taco/wiki/TACO-Technology-Selection-Post-WC-Review
+
 ## Info about the project & prototype
 Look at our [2 pager](https://docs.google.com/document/d/1e5lC714jDUCWnYdJgz7f-ie5qTa5CtfpCkeIhbHaZsw/edit) or our [TACO Prototype Info Doc (written by the SDR3 Design Working Group in Phase 1)](https://docs.google.com/document/d/1FHbdXJM_2PWPTg6r2e3dKVoOPQNn6LuGFADKa-i40Ew/edit?usp=drive_web&ouid=116850542649385058372). 
 
