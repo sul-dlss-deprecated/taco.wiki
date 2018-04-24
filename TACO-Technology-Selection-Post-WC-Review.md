@@ -10,7 +10,7 @@ This page reviews our technology selections for the TACO prototype at the end of
 | Docker |Can spin up containers locally, exactly the same way they work in production.| | |
 | Functional Reactive Programming (FRP) backend for processing | | | |
 | Go (golang)  |<ul><li>Fast!</li><li>Pretty easy to learn</li><li>Good docs</li></ul>|Need to build lots of the tooling ourselves.| |
-| go-swagger framework | | | |
+| go-swagger framework | Keeps the code honest| Doesn't support Open API Spec 3 features|It would work even better if we had a static schema.|
 | Swagger 2.0 (REST API Specification) | | | |
 
 1. The need to store empty strings, nulls, and empty arrays is related to the requirements for Updating a resource's metadata - i.e., someone may pass in an empty array to indicate a required deletion of the existing values in that array in the DynamoDB database record for that resource.
