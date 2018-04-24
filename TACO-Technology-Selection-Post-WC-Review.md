@@ -6,7 +6,7 @@ This page reviews our technology selections for the TACO prototype at the end of
 | AWS ECS (elastic container service) | Deploys are easier than ElasticBeanstalk| We need aggregated logging, because we can't SSH into the container to check the logs| |
 | AWS kinesis | |<ul><li>Shard management is a pain</li><li>Limit on message size</li></ul> | |
 | AWS s3 | | | |
-| CircleCI | |Complicated to understand how it works.| |
+| CircleCI |<ul><li>Faster than the competitors.</li><li>Enables CI/CD</li></ul> |Complicated to understand how it works.| |
 | Docker |Can spin up containers locally, exactly the same way they work in production.| | |
 | Functional Reactive Programming (FRP) backend for processing | Encapsulates change: update the backend without having to change the frontend | Need a better logging infrastructure to understand what triggered a backend event.| |
 | Go (golang)  |<ul><li>Fast!</li><li>Pretty easy to learn</li><li>Good docs</li></ul>|Need to build lots of the tooling ourselves.| |
