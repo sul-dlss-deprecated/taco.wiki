@@ -2,7 +2,7 @@ This page reviews our technology selections for the TACO prototype at the end of
 
 | Technology | Pros | Cons | General Notes |
 | ---------- | ---- | ---- | ------------- |
-| AWS dynamodb |     | Cannot handle empty strings; Number casting for round-tripping is a pain; need to cast empty arrays to keep them in data for round-tripping[1]; limited number of indexes available; |               |
+| AWS dynamodb |     | Cannot handle empty strings; Number casting for round-tripping is a pain; need to use a custom marshal/unmarshal to keep empty arrays in the data for round-tripping[1]; limited number of indexes available; |               |
 | AWS ECS (elastic container service) | | | |
 | AWS kinesis | | | |
 | AWS s3 | | | |
