@@ -1,0 +1,2 @@
+## Update to New Version:
+- Old Version is set to permissions where only super-admins can edit (in Argo or Admin system); argo users can view; and public access systems cannot view or edit. Field for `followingVersion` is added to the metadata, pointing to UUID for the newly created version's record.
