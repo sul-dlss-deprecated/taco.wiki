@@ -10,6 +10,7 @@
 * [Identifier schema](https://github.com/sul-dlss-labs/taco/wiki/TACO-&-SDR3-Identifier-schema)
 * [Data Modeling & MAPs](https://github.com/sul-dlss-labs/taco/wiki/TACO-Data-Modeling-&-MAPs)
 * [Auth & Permissions](https://github.com/sul-dlss-labs/taco/wiki/TACO-Authorization-&-Permissions)
+* [Benchmarking Goals & Scenarios](https://github.com/sul-dlss-labs/taco/wiki/TACO-Benchmarking-Goals)
 
 #### Selection
 * [Language & Framework Selection](https://github.com/sul-dlss-labs/taco/wiki/TACO-Language-&-Framework-Selection)
