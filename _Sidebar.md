@@ -11,6 +11,7 @@
 * [Data Expectations of TACO](https://github.com/sul-dlss-labs/taco/wiki/Data-Expectations-of-TACO)
 * [Auth & Permissions](https://github.com/sul-dlss-labs/taco/wiki/TACO-Authorization-&-Permissions)
 * [Benchmarking Goals & Scenarios](https://github.com/sul-dlss-labs/taco/wiki/TACO-Benchmarking-Goals)
+* [Workflows & Robots Replacement Analysis](https://github.com/sul-dlss-labs/taco/wiki/Robots-&-Workflows-Replacement-Analysis)
 
 #### Selection
 * [Language & Framework Selection](https://github.com/sul-dlss-labs/taco/wiki/TACO-Language-&-Framework-Selection)
