@@ -6,7 +6,6 @@
 * [TACO API & Service Design](https://github.com/sul-dlss-labs/taco/wiki/TACO-API-&-Service-Design)
 * [Development Guide](https://github.com/sul-dlss-labs/taco/wiki/TACO-Development-Guide)
 * [TACO Internal Steps](https://github.com/sul-dlss-labs/taco/wiki/TACO-Internal-Processing-Steps)
-* ["Refritos" Asynchronous Processing Framework](https://github.com/sul-dlss-labs/taco/wiki/%22Refritos%22-Asynchronous-Processing-Framework)
 * [Identifier schema](https://github.com/sul-dlss-labs/taco/wiki/TACO-&-SDR3-Identifier-schema)
 * [Data Modeling & MAPs](https://github.com/sul-dlss-labs/taco/wiki/TACO-Data-Modeling-&-MAPs)
 * [Auth & Permissions](https://github.com/sul-dlss-labs/taco/wiki/TACO-Authorization-&-Permissions)
@@ -19,3 +18,6 @@
 * [Technology Selection Review](https://github.com/sul-dlss-labs/taco/wiki/TACO-Technology-Selection-Post-WC-Review)
 * [AWS & Deployment Selections](https://github.com/sul-dlss-labs/taco/wiki/AWS-&-Deployment-Selections)
 * [Cloud to Local Degradation Plans](https://github.com/sul-dlss-labs/taco/wiki/Cloud-to-Local-Degradation)
+
+#### Legacy
+* ["Refritos" Asynchronous Processing Framework](https://github.com/sul-dlss-labs/taco/wiki/Legacy:-%22Refritos%22-Asynchronous-Processing-Framework)
