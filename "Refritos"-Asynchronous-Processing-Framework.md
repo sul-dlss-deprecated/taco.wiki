@@ -1,6 +1,10 @@
-# Refritos: Event-Driven Processing Framework
+# Legacy Refritos: Event-Driven Processing Framework
 
-**THIS IS ACTIVELY BEING REDESIGNED AND SHOULD NOT BE CONSIDERED VALID**
+## This is a legacy page. We decided to not go this route after getting further along in the prototype. It is kept here for reference and memory sake of routes tried in SDR3 prototype work.
+
+
+***
+
 
 ## TACO to Refritos Data Records (Event Messages)
 
